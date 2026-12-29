@@ -577,7 +577,7 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-/// API base URL 设置（持久化；默认模拟器地址，真机填局域网 IP）。
+/// API base URL 设置（持久化；默认测试后端地址，可改）。
 class ServerSettingsPage extends StatefulWidget {
   const ServerSettingsPage({super.key});
 
@@ -650,15 +650,15 @@ class _ServerSettingsPageState extends State<ServerSettingsPage> {
               autocorrect: false,
               decoration: const InputDecoration(
                 labelText: 'API Base URL',
-                hintText: 'http://10.0.2.2:8787',
+                hintText: AppState.defaultBaseUrl,
                 prefixIcon: Icon(Icons.dns_outlined),
               ),
             ),
             const SizedBox(height: 12),
             const Text(
-              '默认 http://10.0.2.2:8787 为 Android 模拟器访问宿主机的地址；'
-              '真机调试请改填电脑的局域网 IP 与端口（如 http://192.168.1.10:8787），'
-              '并确保手机与电脑在同一网络、后端已启动。',
+              '默认地址为测试后端，真机可直接使用；'
+              '如需切换服务器，填新地址（如 https://api.example.com）保存即可，'
+              '保存后回到上一页会自动重试加载。',
               style: TextStyle(
                   fontSize: 12, color: AppColors.textSecondary, height: 1.6),
             ),

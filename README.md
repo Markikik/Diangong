@@ -16,7 +16,7 @@
 node server/index.js          # 后端+后台 http://localhost:8787/admin
 # 后台 token 默认 admin123（测试期，env ADMIN_TOKEN 改）；登录验证码测试码 123456
 ```
-App：设置页填 API 地址（模拟器默认 http://10.0.2.2:8787，真机填电脑局域网 IP:8787）。
+App：默认连测试后端 http://135.126.194.119:8787，设置页或错误页可改 API 地址。
 
 ## CI 出包
 仓库未建（待 Kevin 拍板新建/公开）。建仓后把本目录推上 GitHub，Actions 自动或手动触发 build-android，产物 Diangong-0.1.0-arm64.apk。release 暂 debug 签名，正式分发前换自有 keystore。

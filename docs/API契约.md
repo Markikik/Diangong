@@ -4,7 +4,7 @@
 全部免费服务；付费仅预留（见 §付费预留）。
 
 ## 通用约定
-- Base URL：App 内可配置，默认 `http://10.0.2.2:8787`（模拟器）；真机填局域网 IP。
+- Base URL：App 内可配置，默认 `http://135.126.194.119:8787`（测试后端，真机可直连）；App 内可改，错误页有服务器设置入口。
 - 响应信封：`{ "code": 0, "message": "ok", "data": ... }`，code!=0 为错误，message 给用户看。
 - 鉴权：登录返回 token，请求头 `Authorization: Bearer <token>`。公开接口（首页配置、课程/机构/图书列表、题库章节）免登录；答题记录/错题/收藏/成绩/留资/个人中心需登录。
 - 分页：`?page=1&pageSize=20`，data 为 `{list,total,page,pageSize}`。

@@ -102,7 +102,7 @@ app/
 ```bash
 cd app
 flutter pub get
-flutter run            # 模拟器默认连 http://10.0.2.2:8787
+flutter run            # 默认连测试后端 http://135.126.194.119:8787
 ```
 
 真机调试：App 内「我的 → 设置 → 服务器地址」改填电脑局域网 IP

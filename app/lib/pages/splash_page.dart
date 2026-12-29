@@ -135,6 +135,16 @@ class _SelectSubjectPageState extends State<SelectSubjectPage> {
       appBar: AppBar(
         title: Text(widget.firstTime ? '选择科目' : '切换科目 / 省份'),
         automaticallyImplyLeading: !widget.firstTime,
+        actions: [
+          IconButton(
+            tooltip: '服务器设置',
+            icon: const Icon(Icons.dns_outlined),
+            onPressed: () async {
+              final saved = await showServerSettingsDialog(context);
+              if (saved && mounted) _retry();
+            },
+          ),
+        ],
       ),
       body: AsyncView<List<Subject>>(
         future: _future,

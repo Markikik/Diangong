@@ -12,7 +12,11 @@ class AppState {
   AppState._();
   static final AppState instance = AppState._();
 
-  static const defaultBaseUrl = 'http://10.0.2.2:8787';
+  /// 测试后端（Atlanta）地址，真机开箱可连；正式运营换域名时改这里。
+  static const defaultBaseUrl = 'http://135.126.194.119:8787';
+
+  /// 旧版模拟器默认地址：已保存该地址的真机用户自动迁移到新默认。
+  static const legacyEmulatorBaseUrl = 'http://10.0.2.2:8787';
 
   final ValueNotifier<int> revision = ValueNotifier<int>(0);
   final ApiClient api = ApiClient(baseUrl: defaultBaseUrl);
@@ -40,7 +44,16 @@ class AppState {
     subjectId = p.getInt('subject_id');
     subjectName = p.getString('subject_name') ?? '';
     province = p.getString('province') ?? '';
-    api.baseUrl = p.getString('base_url') ?? defaultBaseUrl;
+    final savedBaseUrl = p.getString('base_url');
+    if (savedBaseUrl == null ||
+        savedBaseUrl.trim().isEmpty ||
+        savedBaseUrl.contains('10.0.2.2')) {
+      // 首次启动或旧模拟器地址：迁移到新默认并落盘，避免真机卡死在超时页。
+      api.baseUrl = defaultBaseUrl;
+      await p.setString('base_url', defaultBaseUrl);
+    } else {
+      api.baseUrl = savedBaseUrl;
+    }
     token = p.getString('token');
     api.token = token;
     final userJson = p.getString('user');
