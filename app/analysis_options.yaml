@@ -1,0 +1,10 @@
+# 无第三方 lint 依赖，仅用 Dart 内置诊断；CI 以 flutter analyze 为准（未在本地运行）。
+analyzer:
+  errors:
+    unused_import: warning
+    unused_local_variable: warning
+linter:
+  rules:
+    - prefer_const_constructors
+    - prefer_final_fields
+    - avoid_print

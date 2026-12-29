@@ -1,0 +1,8 @@
+node_modules/
+server/*.db
+server/*.db-shm
+server/*.db-wal
+release/
+app/build/
+app/.dart_tool/
+*.apk

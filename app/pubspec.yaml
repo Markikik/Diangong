@@ -1,0 +1,25 @@
+name: diangong_app
+description: "电工通 - 电工考试刷题、模拟考试、视频课程与机构报名（免费服务，付费入口预留）"
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.2.2
+  video_player: ^2.9.2
+  webview_flutter: ^4.10.0
+  shared_preferences: ^2.3.3
+  share_plus: ^10.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

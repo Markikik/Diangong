@@ -1,0 +1,1880 @@
+[
+  {
+    "subject_code": "dydg",
+    "chapter": "电工基础",
+    "type": "single",
+    "stem": "一台电热水器接在220V电源上，其发热元件电阻为11Ω，工作电流为（）。",
+    "options": [
+      "A. 2A",
+      "B. 11A",
+      "C. 20A",
+      "D. 2420A"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "由欧姆定律 I=U/R=220/11=20A。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电工基础",
+    "type": "single",
+    "stem": "10Ω与15Ω两个电阻串联后的总电阻为（）。",
+    "options": [
+      "A. 6Ω",
+      "B. 12.5Ω",
+      "C. 25Ω",
+      "D. 150Ω"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "串联总电阻等于各电阻之和：10+15=25Ω。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电工基础",
+    "type": "single",
+    "stem": "两个6Ω电阻并联后的等效电阻为（）。",
+    "options": [
+      "A. 3Ω",
+      "B. 6Ω",
+      "C. 12Ω",
+      "D. 36Ω"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "并联等效电阻 1/R=1/6+1/6，得 R=3Ω。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电工基础",
+    "type": "single",
+    "stem": "我国低压三相四线制供电中，线电压与相电压的关系是（）。",
+    "options": [
+      "A. 线电压380V，相电压220V，线电压约为相电压的√3倍",
+      "B. 线电压220V，相电压380V",
+      "C. 线电压与相电压均为380V",
+      "D. 线电压与相电压均为220V"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "三相四线制中相电压220V，线电压=√3×220≈380V。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电工基础",
+    "type": "single",
+    "stem": "我国工频交流电的频率为50Hz，其周期为（）。",
+    "options": [
+      "A. 0.02s",
+      "B. 0.05s",
+      "C. 0.1s",
+      "D. 1s"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "周期 T=1/f=1/50=0.02s。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电工基础",
+    "type": "single",
+    "stem": "某单相负载电压220V、电流5A、功率因数为1，其有功功率为（）。",
+    "options": [
+      "A. 44W",
+      "B. 225W",
+      "C. 1100W",
+      "D. 5500W"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "P=UIcosφ=220×5×1=1100W。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电工基础",
+    "type": "judge",
+    "stem": "在感性负载两端并联适当容量的电容器，可以提高电路的功率因数。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "电容器提供容性无功，补偿感性负载的无功功率，从而提高功率因数。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电工基础",
+    "type": "multi",
+    "stem": "导体的电阻大小与下列哪些因素有关？（）",
+    "options": [
+      "A. 导体长度",
+      "B. 导体横截面积",
+      "C. 导体材料的电阻率",
+      "D. 导体两端所加电压"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "R=ρL/S，电阻与材料电阻率、长度成正比，与横截面积成反比，与所加电压无关。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电工基础",
+    "type": "single",
+    "stem": "纯电感电路中，电流与电压的相位关系是（）。",
+    "options": [
+      "A. 电流超前电压90°",
+      "B. 电流滞后电压90°",
+      "C. 电流与电压同相",
+      "D. 电流与电压反相"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "纯电感电路中电压超前电流90°，即电流滞后电压90°。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电工基础",
+    "type": "judge",
+    "stem": "电路发生短路时，电流会急剧增大，可能烧毁导线绝缘甚至引发火灾。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "短路时回路阻抗极小，电流远超正常值，发热严重，必须靠熔断器或断路器及时切断。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "安全用电",
+    "type": "single",
+    "stem": "我国规定的安全电压等级中，最高一级为（）。",
+    "options": [
+      "A. 12V",
+      "B. 24V",
+      "C. 36V",
+      "D. 42V"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "安全电压等级为42V、36V、24V、12V、6V，最高为42V。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "安全用电",
+    "type": "single",
+    "stem": "用于人身触电防护的漏电保护器，其额定剩余动作电流一般不大于（）。",
+    "options": [
+      "A. 30mA",
+      "B. 100mA",
+      "C. 300mA",
+      "D. 1A"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "30mA及以下为高灵敏度漏电保护器，用于人身触电的附加防护。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "安全用电",
+    "type": "single",
+    "stem": "额定剩余动作电流30mA的一般型漏电保护器，其分断时间应不大于（）。",
+    "options": [
+      "A. 0.1s",
+      "B. 0.5s",
+      "C. 1s",
+      "D. 2s"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "一般型30mA漏电保护器动作时间不大于0.1s，以限制触电能量。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "安全用电",
+    "type": "multi",
+    "stem": "防止直接接触触电的基本防护措施包括（）。",
+    "options": [
+      "A. 绝缘",
+      "B. 屏护（遮栏、护罩）",
+      "C. 保持安全距离",
+      "D. 采用安全电压"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "绝缘、屏护、安全距离、安全电压都是直接接触防护的基本措施。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "安全用电",
+    "type": "judge",
+    "stem": "装设漏电保护器后，就可以取消电气设备的保护接地。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "漏电保护器是附加防护，不能代替保护接地或保护接零等基本防护措施。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "安全用电",
+    "type": "single",
+    "stem": "在金属容器内或特别危险场所使用的手提照明灯，电压不得超过（）。",
+    "options": [
+      "A. 6V",
+      "B. 12V",
+      "C. 24V",
+      "D. 36V"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "特别危险场所（如金属容器内）手提灯电压不超过12V。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "安全用电",
+    "type": "single",
+    "stem": "按我国规定，交流低压电是指电压在（）及以下的电压。",
+    "options": [
+      "A. 220V",
+      "B. 380V",
+      "C. 1000V",
+      "D. 10000V"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "交流1000V及以下为低压，1000V以上为高压。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "安全用电",
+    "type": "judge",
+    "stem": "熔断器的熔体熔断后，可以用铜丝或铁丝代替熔体继续使用。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "铜丝、铁丝熔断电流不可控，失去短路保护作用，严禁用其代替熔体。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "安全用电",
+    "type": "multi",
+    "stem": "电气设备检修前应做的安全措施包括（）。",
+    "options": [
+      "A. 断开电源",
+      "B. 验明无电压",
+      "C. 悬挂警示牌或上锁",
+      "D. 必要时装设接地线"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "停电、验电、挂牌上锁、装设接地线是检修前的基本安全措施。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "安全用电",
+    "type": "single",
+    "stem": "电气设备发生火灾时，首先应采取的措施是（）。",
+    "options": [
+      "A. 立即用水灭火",
+      "B. 切断电源",
+      "C. 用泡沫灭火器灭火",
+      "D. 打开门窗通风"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "电气火灾应先切断电源再灭火，带电用水或泡沫灭火可能导致触电和火势扩大。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电气线路",
+    "type": "single",
+    "stem": "保护接地线（PE线）的绝缘层颜色应为（）。",
+    "options": [
+      "A. 淡蓝色",
+      "B. 黄绿双色",
+      "C. 红色",
+      "D. 黑色"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "PE线统一采用黄绿双色标识，不得挪作他用。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电气线路",
+    "type": "single",
+    "stem": "中性线（N线）的绝缘层颜色应为（）。",
+    "options": [
+      "A. 淡蓝色",
+      "B. 黄绿双色",
+      "C. 黄色",
+      "D. 绿色"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "中性线采用淡蓝色；相线L1黄、L2绿、L3红。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电气线路",
+    "type": "single",
+    "stem": "三相交流电路中，A相（L1）的相色为（）。",
+    "options": [
+      "A. 黄色",
+      "B. 绿色",
+      "C. 红色",
+      "D. 淡蓝色"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "相色规定：A相黄色、B相绿色、C相红色。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电气线路",
+    "type": "multi",
+    "stem": "选择导线截面时通常应考虑的因素包括（）。",
+    "options": [
+      "A. 导线载流量",
+      "B. 线路电压损失",
+      "C. 机械强度",
+      "D. 短路热稳定"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "导线截面选择要同时满足载流量、电压损失、机械强度和短路热稳定等要求。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电气线路",
+    "type": "judge",
+    "stem": "在TN系统中，可以在中性线上单独装设熔断器。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "中性线单独熔断会使负载中性点偏移、设备外壳带电，禁止在中性线上单独装熔断器。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电气线路",
+    "type": "single",
+    "stem": "低压断路器（空气开关）一般同时具有（）保护功能。",
+    "options": [
+      "A. 过载和短路",
+      "B. 仅过载",
+      "C. 仅短路",
+      "D. 仅漏电"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "低压断路器靠热脱扣器实现过载保护、电磁脱扣器实现短路保护。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电气线路",
+    "type": "single",
+    "stem": "熔断器在电路中的主要作用是（）。",
+    "options": [
+      "A. 过载保护",
+      "B. 短路保护",
+      "C. 漏电保护",
+      "D. 欠压保护"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "熔断器主要作短路保护，过载保护一般由热继电器等承担。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电气线路",
+    "type": "multi",
+    "stem": "关于TN-S系统，下列说法正确的是（）。",
+    "options": [
+      "A. 中性线N与保护线PE全程分开",
+      "B. 设备外露可导电部分接PE线",
+      "C. PE线上不允许装设开关和熔断器",
+      "D. N线与PE线可以互换使用"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "TN-S系统中N与PE全程分离，PE线严禁装开关、熔断器，N与PE不得互换。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电气线路",
+    "type": "judge",
+    "stem": "铜导线与铝导线直接绞接容易因氧化和电化学腐蚀造成接触不良，应采用铜铝过渡接头。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "铜铝直接连接会形成电化学腐蚀并氧化发热，应使用铜铝过渡线夹或接头。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电机与控制",
+    "type": "single",
+    "stem": "三相异步电动机需要反转时，应（）。",
+    "options": [
+      "A. 任意对调两根电源相线",
+      "B. 对调三根电源相线",
+      "C. 降低电源电压",
+      "D. 改变电源频率"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "对调任意两相电源线即可改变旋转磁场方向，使电机反转。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电机与控制",
+    "type": "single",
+    "stem": "电动机星形—三角形降压启动时，启动电流约为直接启动时的（）。",
+    "options": [
+      "A. 1/3",
+      "B. 1/√3",
+      "C. 1/2",
+      "D. 相同"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "星形启动时每相电压降为1/√3，线电流降为直接启动的1/3。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电机与控制",
+    "type": "single",
+    "stem": "热继电器在电动机控制电路中主要起（）作用。",
+    "options": [
+      "A. 短路保护",
+      "B. 过载保护",
+      "C. 欠压保护",
+      "D. 漏电保护"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "热继电器利用电流热效应动作，主要作电动机的过载保护。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电机与控制",
+    "type": "judge",
+    "stem": "电动机金属外壳应可靠接地（或接零），以防绝缘损坏时外壳带电伤人。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "外壳保护接地/接零是防止间接接触触电的基本措施。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电机与控制",
+    "type": "multi",
+    "stem": "电动机按下启动按钮后不转，可能的原因有（）。",
+    "options": [
+      "A. 电源缺相或无电",
+      "B. 熔断器熔断或断路器跳闸",
+      "C. 热继电器动作未复位",
+      "D. 控制回路断线"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "电源、保护元件、热继电器状态和控制回路断线都是电机不启动的常见原因，应逐项排查。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电机与控制",
+    "type": "single",
+    "stem": "三相异步电动机的额定转速（）同步转速。",
+    "options": [
+      "A. 高于",
+      "B. 等于",
+      "C. 略低于",
+      "D. 远低于"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "异步电动机转子转速必须略低于同步转速才能产生转矩。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电机与控制",
+    "type": "single",
+    "stem": "4极三相异步电动机接50Hz电源时，同步转速为（）。",
+    "options": [
+      "A. 750r/min",
+      "B. 1000r/min",
+      "C. 1500r/min",
+      "D. 3000r/min"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "同步转速 n=60f/p=60×50/2=1500r/min（4极即2对极）。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电机与控制",
+    "type": "judge",
+    "stem": "星形—三角形降压启动只适用于正常运行时定子绕组为三角形接法的电动机。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "星三角启动靠启动时星形、运行时三角形接法切换，运行为星形接法的电机不能用此法。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "电机与控制",
+    "type": "multi",
+    "stem": "交流接触器的主要组成部分包括（）。",
+    "options": [
+      "A. 电磁线圈",
+      "B. 主触头",
+      "C. 辅助触头",
+      "D. 灭弧装置"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "接触器由电磁系统（线圈、铁心）、触头系统（主/辅助触头）和灭弧装置等组成。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "照明与动力",
+    "type": "single",
+    "stem": "在相同照度要求下，下列光源中发光效率最高、最节能的是（）。",
+    "options": [
+      "A. 白炽灯",
+      "B. 卤钨灯",
+      "C. LED灯",
+      "D. 普通荧光灯"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "LED发光效率明显高于白炽灯、卤钨灯和普通荧光灯。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "照明与动力",
+    "type": "judge",
+    "stem": "照明开关应接在相线（火线）上，断开开关后灯具不带电。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "开关控制相线，关灯后灯具与相线断开，检修更换更安全。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "照明与动力",
+    "type": "single",
+    "stem": "螺口灯座接线时，相线应接在（）。",
+    "options": [
+      "A. 螺纹口上",
+      "B. 中心触点上",
+      "C. 任意一端",
+      "D. 灯座外壳上"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "相线接中心触点、中性线接螺纹口，可减少换灯泡时触电风险。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "照明与动力",
+    "type": "multi",
+    "stem": "下列关于单相三孔插座接线的说法，正确的是（）。",
+    "options": [
+      "A. 面对插座左孔接中性线",
+      "B. 面对插座右孔接相线",
+      "C. 上孔接保护接地线",
+      "D. 接地线可与中性线共用一孔"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "单相三孔插座遵循“左零右火上接地”，PE线不得与N线共用。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "照明与动力",
+    "type": "single",
+    "stem": "面对单相三孔插座，其接线规律是（）。",
+    "options": [
+      "A. 左火右零上接地",
+      "B. 左零右火上接地",
+      "C. 左接地右火上零",
+      "D. 任意接线"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "单相三孔插座为左零、右火、上接地。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "照明与动力",
+    "type": "judge",
+    "stem": "三孔插座的接地插孔可以闲置不接，不影响安全。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "接地孔不接会使设备外壳失去保护接地，绝缘损坏时可能带电伤人。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "照明与动力",
+    "type": "single",
+    "stem": "用电设备功率因数过低的主要危害之一是（）。",
+    "options": [
+      "A. 线路电流增大、损耗增加",
+      "B. 电压升高",
+      "C. 频率降低",
+      "D. 设备转速升高"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "功率因数低时为输送同样有功功率需更大电流，线路损耗和压降增加。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "仪表测量",
+    "type": "single",
+    "stem": "测量电气设备绝缘电阻应使用的仪表是（）。",
+    "options": [
+      "A. 万用表电阻档",
+      "B. 兆欧表",
+      "C. 钳形电流表",
+      "D. 电能表"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "绝缘电阻用兆欧表（摇表）测量，万用表电阻档电压太低测不准。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "仪表测量",
+    "type": "single",
+    "stem": "普通低压验电器（测电笔）的适用电压范围一般为（）。",
+    "options": [
+      "A. 6~36V",
+      "B. 60~500V",
+      "C. 500~1000V",
+      "D. 10kV以上"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "低压验电器适用于60~500V，超出范围不得使用。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "仪表测量",
+    "type": "judge",
+    "stem": "用万用表电阻档测量电阻时，被测电路必须先断开电源。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "带电测电阻会损坏仪表并可能危及人身安全，必须断电测量。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "仪表测量",
+    "type": "single",
+    "stem": "使用钳形电流表测量电流时，正确做法是（）。",
+    "options": [
+      "A. 钳口同时钳入相线和中性线",
+      "B. 钳口只钳入一根导线",
+      "C. 必须先断开电路再串联接入",
+      "D. 钳口钳入接地线"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "钳形表靠电磁感应测量，钳口内只能放一根导线，同时钳入相线和中性线读数近似为零。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "仪表测量",
+    "type": "multi",
+    "stem": "使用兆欧表测量绝缘电阻前应做的工作包括（）。",
+    "options": [
+      "A. 切断被测设备电源",
+      "B. 对电容性设备先放电",
+      "C. 验明无电压",
+      "D. 将兆欧表放在平稳处并做开路、短路检查"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "测绝缘前须停电、放电、验电，并检查兆欧表本身是否完好。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "仪表测量",
+    "type": "single",
+    "stem": "一般低压电气设备的绝缘电阻应不低于（）。",
+    "options": [
+      "A. 0.1MΩ",
+      "B. 0.5MΩ",
+      "C. 5MΩ",
+      "D. 50MΩ"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "低压设备绝缘电阻一般要求不低于0.5MΩ。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "仪表测量",
+    "type": "judge",
+    "stem": "电流表应串联接入电路，电压表应并联接入电路。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "电流表内阻小须串联，电压表内阻大须并联，接反会损坏仪表或造成短路。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "接地与防雷",
+    "type": "single",
+    "stem": "一般电气设备保护接地装置的接地电阻应不大于（）。",
+    "options": [
+      "A. 4Ω",
+      "B. 10Ω",
+      "C. 30Ω",
+      "D. 100Ω"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "保护接地电阻一般要求不大于4Ω。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "接地与防雷",
+    "type": "single",
+    "stem": "TN系统中每处重复接地装置的接地电阻应不大于（）。",
+    "options": [
+      "A. 4Ω",
+      "B. 10Ω",
+      "C. 30Ω",
+      "D. 100Ω"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "重复接地每处接地电阻不大于10Ω。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "接地与防雷",
+    "type": "single",
+    "stem": "变压器中性点工作接地装置的接地电阻一般应不大于（）。",
+    "options": [
+      "A. 4Ω",
+      "B. 10Ω",
+      "C. 30Ω",
+      "D. 100Ω"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "工作接地（中性点接地）电阻一般不大于4Ω。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "接地与防雷",
+    "type": "multi",
+    "stem": "建筑物外部防雷装置主要由下列哪些部分组成？（）",
+    "options": [
+      "A. 接闪器（避雷针、避雷带等）",
+      "B. 引下线",
+      "C. 接地装置",
+      "D. 漏电保护器"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "外部防雷由接闪器、引下线和接地装置组成，漏电保护器不属于防雷装置。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "接地与防雷",
+    "type": "judge",
+    "stem": "避雷针的作用是将雷电流引入大地，减小建筑物遭受直击雷损坏的风险。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "避雷针通过接闪、引下线和接地装置泄放雷电流，保护建筑物。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "接地与防雷",
+    "type": "single",
+    "stem": "独立避雷针的接地电阻一般要求不大于（）。",
+    "options": [
+      "A. 1Ω",
+      "B. 4Ω",
+      "C. 10Ω",
+      "D. 30Ω"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "独立防雷接地电阻一般不大于10Ω（共用接地系统要求更严）。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "接地与防雷",
+    "type": "multi",
+    "stem": "等电位联结的主要作用包括（）。",
+    "options": [
+      "A. 降低接触电压",
+      "B. 减小不同金属部件间的电位差",
+      "C. 防止雷电电磁脉冲危害",
+      "D. 提高线路载流量"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "等电位联结使各导电部分电位接近，降低触电和雷电危害，与载流量无关。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "消防与急救",
+    "type": "single",
+    "stem": "成人心肺复苏时，胸外按压与人工呼吸的比例为（）。",
+    "options": [
+      "A. 15∶2",
+      "B. 30∶2",
+      "C. 30∶1",
+      "D. 5∶1"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "单人或双人成人心肺复苏按压通气比均为30∶2。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "消防与急救",
+    "type": "single",
+    "stem": "成人心肺复苏胸外按压的频率应为（）。",
+    "options": [
+      "A. 60~80次/分",
+      "B. 80~100次/分",
+      "C. 100~120次/分",
+      "D. 120~140次/分"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "胸外按压频率100~120次/分，深度5~6cm。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "消防与急救",
+    "type": "single",
+    "stem": "成人心肺复苏胸外按压的深度应为（）。",
+    "options": [
+      "A. 2~3cm",
+      "B. 3~4cm",
+      "C. 5~6cm",
+      "D. 8~10cm"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "成人按压深度5~6cm，过浅无效、过深易致损伤。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "消防与急救",
+    "type": "multi",
+    "stem": "扑救带电电气火灾可使用的灭火器包括（）。",
+    "options": [
+      "A. 干粉灭火器",
+      "B. 二氧化碳灭火器",
+      "C. 水基型灭火器直接喷射",
+      "D. 泡沫灭火器"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "explanation": "带电火灾可用干粉、二氧化碳灭火器；水和泡沫导电，不得用于带电灭火。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "消防与急救",
+    "type": "judge",
+    "stem": "发现有人触电，应先切断电源或用干燥绝缘物挑开电线，再实施救护，不得直接用手拉拽触电者。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "直接拉拽会使救护者一同触电，必须先使触电者脱离电源。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "dydg",
+    "chapter": "消防与急救",
+    "type": "multi",
+    "stem": "触电急救的正确步骤包括（）。",
+    "options": [
+      "A. 迅速切断电源使触电者脱离电源",
+      "B. 判断意识、呼吸和脉搏",
+      "C. 拨打120急救电话",
+      "D. 无呼吸心跳时立即心肺复苏"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "脱离电源、评估生命体征、呼叫120、必要时心肺复苏是触电急救的基本流程。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压基础与设备",
+    "type": "single",
+    "stem": "按我国规定，交流高压电是指电压在（）以上的电压。",
+    "options": [
+      "A. 380V",
+      "B. 1000V",
+      "C. 6000V",
+      "D. 10000V"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "交流1000V以上为高压，1000V及以下为低压。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压基础与设备",
+    "type": "single",
+    "stem": "10kV设备无遮栏时，人体与带电体的最小安全距离为（）。",
+    "options": [
+      "A. 0.35m",
+      "B. 0.7m",
+      "C. 1.0m",
+      "D. 1.5m"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "10kV无遮栏安全距离为0.7m。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压基础与设备",
+    "type": "single",
+    "stem": "35kV设备无遮栏时，人体与带电体的最小安全距离为（）。",
+    "options": [
+      "A. 0.7m",
+      "B. 1.0m",
+      "C. 1.5m",
+      "D. 3.0m"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "35kV无遮栏安全距离为1.0m。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压基础与设备",
+    "type": "single",
+    "stem": "110kV设备无遮栏时，人体与带电体的最小安全距离为（）。",
+    "options": [
+      "A. 1.0m",
+      "B. 1.5m",
+      "C. 2.0m",
+      "D. 3.0m"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "110kV无遮栏安全距离为1.5m。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压基础与设备",
+    "type": "judge",
+    "stem": "隔离开关没有灭弧装置，不能用来接通或切断负荷电流。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "隔离开关只能在无负荷时分合闸，带负荷拉合会产生强烈电弧造成事故。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压基础与设备",
+    "type": "multi",
+    "stem": "高压断路器的主要作用包括（）。",
+    "options": [
+      "A. 接通和切断负荷电流",
+      "B. 切断短路电流",
+      "C. 形成明显断开点隔离电源",
+      "D. 测量电压"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "explanation": "断路器能通断负荷和短路电流；明显断开点由隔离开关形成。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压基础与设备",
+    "type": "single",
+    "stem": "高压负荷开关与熔断器配合使用时，短路电流由（）切断。",
+    "options": [
+      "A. 负荷开关",
+      "B. 熔断器",
+      "C. 隔离开关",
+      "D. 避雷器"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "负荷开关能通断负荷电流但不能切断短路电流，短路靠熔断器切断。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压基础与设备",
+    "type": "judge",
+    "stem": "避雷器应与被保护设备并联连接，正常时呈高阻、过电压时导通泄流。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "避雷器并联于设备与地之间，过电压时动作限制电压幅值。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压安全操作",
+    "type": "single",
+    "stem": "高压倒闸操作应由（）进行。",
+    "options": [
+      "A. 一人操作即可",
+      "B. 两人进行，一人操作、一人监护",
+      "C. 三人以上",
+      "D. 值班负责人单独进行"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "倒闸操作实行操作票制，由操作人和监护人两人进行。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压安全操作",
+    "type": "single",
+    "stem": "装设接地线时，正确的顺序是（）。",
+    "options": [
+      "A. 先接导体端，后接接地端",
+      "B. 先接接地端，后接导体端",
+      "C. 两端同时接",
+      "D. 顺序任意"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "装接地线先接接地端、后接导体端，拆除时顺序相反。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压安全操作",
+    "type": "single",
+    "stem": "拆除接地线时，正确的顺序是（）。",
+    "options": [
+      "A. 先拆接地端，后拆导体端",
+      "B. 先拆导体端，后拆接地端",
+      "C. 两端同时拆",
+      "D. 顺序任意"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "拆接地线先拆导体端、后拆接地端，与装设顺序相反。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压安全操作",
+    "type": "multi",
+    "stem": "高压设备停电检修应做的安全技术措施包括（）。",
+    "options": [
+      "A. 停电",
+      "B. 验电",
+      "C. 装设接地线",
+      "D. 悬挂标示牌和装设遮栏"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "停电、验电、装设接地线、悬挂标示牌和装设遮栏是保证安全的技术措施。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压安全操作",
+    "type": "judge",
+    "stem": "验电时应使用相应电压等级、合格的验电器，并在验电前后在有电设备上试验确认其完好。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "验电器须与电压等级相符且合格，验电前后自检可防止误判无电。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压安全操作",
+    "type": "single",
+    "stem": "绝缘手套的预防性试验周期为（）。",
+    "options": [
+      "A. 3个月",
+      "B. 6个月",
+      "C. 1年",
+      "D. 2年"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "绝缘手套、绝缘靴试验周期为6个月。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压安全操作",
+    "type": "single",
+    "stem": "绝缘棒（拉闸杆）的预防性试验周期为（）。",
+    "options": [
+      "A. 6个月",
+      "B. 1年",
+      "C. 2年",
+      "D. 3年"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "绝缘棒、验电器试验周期为1年。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "高压安全操作",
+    "type": "multi",
+    "stem": "下列关于倒闸操作顺序的说法，正确的是（）。",
+    "options": [
+      "A. 送电时先合隔离开关，后合断路器",
+      "B. 停电时先分断路器，后分隔离开关",
+      "C. 送电时先合断路器，后合隔离开关",
+      "D. 停电时先分隔离开关，后分断路器"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "explanation": "送电先隔离开关后断路器，停电先断路器后隔离开关，避免带负荷拉合隔离开关。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "继电保护与互感器",
+    "type": "single",
+    "stem": "电流互感器运行时，其二次侧（）。",
+    "options": [
+      "A. 不允许开路",
+      "B. 不允许短路",
+      "C. 可以任意开路",
+      "D. 必须串联熔断器"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "电流互感器二次开路会产生高电压危及人身和设备安全，严禁开路。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "继电保护与互感器",
+    "type": "single",
+    "stem": "电压互感器运行时，其二次侧（）。",
+    "options": [
+      "A. 不允许开路",
+      "B. 不允许短路",
+      "C. 可以任意短路",
+      "D. 必须串联电抗器"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "电压互感器二次短路会产生大电流烧毁互感器，严禁短路。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "继电保护与互感器",
+    "type": "judge",
+    "stem": "电流互感器和电压互感器的二次侧都应有一点可靠接地。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "互感器二次侧一点接地可防止一次侧高压窜入二次回路危及人身安全。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "继电保护与互感器",
+    "type": "multi",
+    "stem": "继电保护应满足的基本要求包括（）。",
+    "options": [
+      "A. 选择性",
+      "B. 速动性",
+      "C. 灵敏性",
+      "D. 可靠性"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "选择性、速动性、灵敏性、可靠性是继电保护的四项基本要求。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "继电保护与互感器",
+    "type": "single",
+    "stem": "线路过电流保护的动作电流应（）线路的最大负荷电流。",
+    "options": [
+      "A. 小于",
+      "B. 等于",
+      "C. 大于",
+      "D. 与负荷电流无关"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "过电流保护动作电流须躲过最大负荷电流，防止正常负荷时误动作。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "继电保护与互感器",
+    "type": "judge",
+    "stem": "气体继电器（瓦斯继电器）是油浸式变压器内部故障的主要保护之一。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "变压器内部故障产生气体或油流冲击时，气体继电器动作发信号或跳闸。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "变压器运行",
+    "type": "single",
+    "stem": "变压器一次、二次绕组电压之比近似等于（）。",
+    "options": [
+      "A. 匝数之比",
+      "B. 匝数之比的平方",
+      "C. 电流之比",
+      "D. 电阻之比"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "变压器电压比 U1/U2≈N1/N2，电流比与匝数比成反比。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "变压器运行",
+    "type": "single",
+    "stem": "油浸式变压器中变压器油的主要作用是（）。",
+    "options": [
+      "A. 润滑和防锈",
+      "B. 绝缘和冷却",
+      "C. 灭弧和密封",
+      "D. 导电和传热"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "变压器油起绝缘和散热冷却作用。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "变压器运行",
+    "type": "multi",
+    "stem": "变压器运行中出现下列哪些情况属于异常现象？（）",
+    "options": [
+      "A. 油温异常升高",
+      "B. 运行声音明显异常增大",
+      "C. 油位过低或渗漏油严重",
+      "D. 油枕油位随温度正常变化"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "油温异常、声音异常、油位过低或严重渗漏均为异常；油位随温度正常变化属正常。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "变压器运行",
+    "type": "judge",
+    "stem": "两台变压器并列运行的条件是变比相同、接线组别相同、短路电压相近。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "变比、接线组别相同且短路电压相近是变压器并列运行的基本条件。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "变压器运行",
+    "type": "single",
+    "stem": "变压器的空载损耗主要是（）。",
+    "options": [
+      "A. 铜损耗",
+      "B. 铁损耗",
+      "C. 机械损耗",
+      "D. 附加损耗"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "空载时电流很小，损耗主要是铁心中的磁滞和涡流损耗，即铁损耗。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "gydg",
+    "chapter": "变压器运行",
+    "type": "multi",
+    "stem": "干式变压器与油浸式变压器相比，其特点包括（）。",
+    "options": [
+      "A. 无油、无火灾爆炸危险",
+      "B. 维护工作量小",
+      "C. 可安装在负荷中心附近",
+      "D. 过载能力远高于油浸式"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "explanation": "干式变压器无油防火、维护少、宜靠近负荷中心；过载能力并不高于油浸式。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接基础",
+    "type": "single",
+    "stem": "手工电弧焊的热源是（）。",
+    "options": [
+      "A. 气体火焰",
+      "B. 电弧",
+      "C. 电阻热",
+      "D. 激光"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "手工电弧焊利用焊条与工件之间的电弧热熔化金属。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接基础",
+    "type": "single",
+    "stem": "手工电弧焊焊机空载电压一般为（）。",
+    "options": [
+      "A. 5~10V",
+      "B. 50~90V",
+      "C. 220~380V",
+      "D. 1000V以上"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "弧焊电源空载电压一般50~90V，工作（电弧）电压约20~30V。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接基础",
+    "type": "judge",
+    "stem": "直流反接是指焊件接电源负极、焊条（焊枪）接电源正极。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "直流反接为工件接负、焊条接正；直流正接则相反。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接基础",
+    "type": "multi",
+    "stem": "手工电弧焊焊接回路的组成部分包括（）。",
+    "options": [
+      "A. 焊接电源",
+      "B. 焊接电缆",
+      "C. 焊钳",
+      "D. 工件"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "电源、电缆、焊钳和工件构成完整的焊接回路。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接基础",
+    "type": "single",
+    "stem": "二氧化碳气体保护焊使用的保护气体是（）。",
+    "options": [
+      "A. 氩气",
+      "B. 二氧化碳",
+      "C. 氮气",
+      "D. 氧气"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "CO2焊以二氧化碳为保护气体，成本低、熔深大。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接基础",
+    "type": "judge",
+    "stem": "钨极氩弧焊（TIG）以氩气作为保护气体，氩气是惰性气体，不与熔池金属发生化学反应。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "氩气为惰性气体，能有效隔绝空气保护熔池和钨极。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接工艺",
+    "type": "single",
+    "stem": "手工电弧焊选用直径3.2mm焊条时，焊接电流一般约为（）。",
+    "options": [
+      "A. 30~50A",
+      "B. 100~130A",
+      "C. 200~250A",
+      "D. 300A以上"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "3.2mm焊条常用电流约100~130A，具体按焊条类型和焊接位置调整。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接工艺",
+    "type": "single",
+    "stem": "焊缝咬边（咬肉）的主要原因之一是（）。",
+    "options": [
+      "A. 焊接电流过大、电弧过长",
+      "B. 焊接电流过小",
+      "C. 焊条未烘干",
+      "D. 坡口角度过小"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "电流过大、电弧过长、运条不当易造成咬边。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接工艺",
+    "type": "multi",
+    "stem": "焊缝中产生气孔的常见原因包括（）。",
+    "options": [
+      "A. 焊条受潮",
+      "B. 工件表面有油污、锈蚀",
+      "C. 电弧过长、保护不良",
+      "D. 焊接速度过快"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "水分、油污锈蚀、保护不良和焊速过快都会使气体来不及逸出形成气孔。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接工艺",
+    "type": "single",
+    "stem": "低氢型（碱性）焊条使用前一般应在（）下烘干。",
+    "options": [
+      "A. 100~150℃",
+      "B. 200~250℃",
+      "C. 350~400℃",
+      "D. 500℃以上"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "碱性焊条烘干温度一般350~400℃、保温1~2h，烘干后放入保温筒随用随取。",
+    "difficulty": 3
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接工艺",
+    "type": "judge",
+    "stem": "焊前预热可以降低焊后冷却速度，有助于防止冷裂纹产生。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "预热减缓冷却、利于氢逸出，是防止冷裂纹的重要工艺措施。",
+    "difficulty": 2
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接工艺",
+    "type": "multi",
+    "stem": "常用的焊缝无损检测方法包括（）。",
+    "options": [
+      "A. 外观检查",
+      "B. 超声检测",
+      "C. 射线检测",
+      "D. 磁粉检测"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "外观、超声、射线、磁粉（及渗透）都是常用焊缝检验方法。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接安全",
+    "type": "single",
+    "stem": "气焊气割时，氧气瓶与乙炔瓶之间的距离应不小于（）。",
+    "options": [
+      "A. 1m",
+      "B. 3m",
+      "C. 5m",
+      "D. 10m"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "氧气瓶与乙炔瓶间距不小于5m，距明火不小于10m。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接安全",
+    "type": "single",
+    "stem": "氧气瓶、乙炔瓶与明火的距离应不小于（）。",
+    "options": [
+      "A. 3m",
+      "B. 5m",
+      "C. 10m",
+      "D. 15m"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "气瓶距明火不小于10m，氧气瓶与乙炔瓶之间不小于5m。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接安全",
+    "type": "multi",
+    "stem": "电弧焊作业时焊工应佩戴的防护用品包括（）。",
+    "options": [
+      "A. 焊接面罩（护目镜）",
+      "B. 焊接手套",
+      "C. 阻燃防护服",
+      "D. 绝缘鞋"
+    ],
+    "answer": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "面罩防弧光、手套和防护服防烫伤飞溅、绝缘鞋防触电，均为必备防护用品。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接安全",
+    "type": "judge",
+    "stem": "电焊机金属外壳应可靠接地（或接零），以防漏电伤人。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "焊机外壳保护接地/接零是防止触电的基本措施。",
+    "difficulty": 1
+  },
+  {
+    "subject_code": "hg",
+    "chapter": "焊接安全",
+    "type": "single",
+    "stem": "动火焊接作业前，正确的安全措施是（）。",
+    "options": [
+      "A. 直接开始焊接",
+      "B. 清除作业点周围可燃物并备好灭火器材，必要时设专人监护",
+      "C. 用水浇湿焊机",
+      "D. 关闭通风设备"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "动火前须清理可燃物、备灭火器材并落实监护，焊后检查确认无火种。",
+    "difficulty": 1
+  }
+]

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电工通 · 后台管理</title>
+<link rel="stylesheet" href="/admin/style.css">
+</head>
+<body>
+<div id="login-view" class="login-wrap" hidden>
+  <form id="login-form" class="login-card">
+    <h1>⚡ 电工通后台</h1>
+    <p class="muted">输入后台 token 登录（测试期默认 admin123，上线前请用 env ADMIN_TOKEN 修改）</p>
+    <input id="login-token" type="password" placeholder="X-Admin-Token" autocomplete="current-password" required>
+    <button type="submit" class="btn primary block">登录</button>
+    <p id="login-error" class="error"></p>
+  </form>
+</div>
+
+<div id="app-view" hidden>
+  <header class="topbar">
+    <div class="brand">⚡ 电工通 · 后台管理</div>
+    <div>
+      <span id="conn-state" class="muted"></span>
+      <button id="logout-btn" class="btn">退出登录</button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav id="tabs" class="sidebar"></nav>
+    <main id="content" class="content"></main>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="/admin/app.js"></script>
+</body>
+</html>
