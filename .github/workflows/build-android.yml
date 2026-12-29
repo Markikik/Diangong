@@ -1,0 +1,106 @@
+name: Build Android APK
+
+# 电工通 Flutter App（app/ 子目录）出包：push / 手动触发，arm64 release APK。
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "app/**"
+      - ".github/workflows/build-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build arm64 release APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      # 仓库未提交 gradlew 二进制；用当前 Flutter 生成的脚手架同步
+      # Gradle wrapper 与 AGP/Kotlin 插件版本，避免与新版 Flutter 不兼容。
+      - name: Sync Gradle wrapper with installed Flutter
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          flutter create --platforms=android --project-name diangong_app --org com.diangong /tmp/diangong-scaffold
+          cp /tmp/diangong-scaffold/android/gradlew app/android/gradlew
+          cp /tmp/diangong-scaffold/android/gradlew.bat app/android/gradlew.bat
+          mkdir -p app/android/gradle/wrapper
+          cp /tmp/diangong-scaffold/android/gradle/wrapper/gradle-wrapper.jar app/android/gradle/wrapper/gradle-wrapper.jar
+          cp /tmp/diangong-scaffold/android/gradle/wrapper/gradle-wrapper.properties app/android/gradle/wrapper/gradle-wrapper.properties
+          chmod +x app/android/gradlew
+          python3 - <<'PY'
+          import pathlib, re
+          scaffold = pathlib.Path('/tmp/diangong-scaffold/android/settings.gradle.kts')
+          target = pathlib.Path('app/android/settings.gradle.kts')
+          if scaffold.exists() and target.exists():
+              src = scaffold.read_text()
+              dst = target.read_text()
+              for plugin in ('com.android.application', 'org.jetbrains.kotlin.android'):
+                  m = re.search(r'id\("%s"\) version "([^"]+)"' % re.escape(plugin), src)
+                  if m:
+                      dst = re.sub(
+                          r'(id\("%s"\) version ")[^"]+(")' % re.escape(plugin),
+                          r'\g<1>' + m.group(1) + r'\g<2>',
+                          dst,
+                      )
+                      print(f'{plugin} -> {m.group(1)}')
+                  else:
+                      print(f'WARN: {plugin} version not found in scaffold, keep pinned')
+              target.write_text(dst)
+          else:
+              print('WARN: scaffold settings.gradle.kts missing, keep pinned versions')
+          PY
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build release APK (arm64)
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Rename APK with version
+        id: rename
+        run: |
+          set -euo pipefail
+          VERSION="$(grep -E '^version:' pubspec.yaml | head -1 | sed -E 's/version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/Diangong-${VERSION}-arm64.apk"
+          ls -lh dist
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Diangong-${{ steps.rename.outputs.version }}-arm64
+          path: app/dist/Diangong-${{ steps.rename.outputs.version }}-arm64.apk
+          if-no-files-found: error
+          retention-days: 30
