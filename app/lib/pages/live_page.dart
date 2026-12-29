@@ -156,7 +156,7 @@ class _LiveDetailPageState extends State<LiveDetailPage> {
           IconButton(
             icon: const Icon(Icons.share_outlined),
             tooltip: '分享直播',
-            onPressed: () => Share.share('【电工通】直播课堂：${widget.title}'),
+            onPressed: () => SharePlus.instance.share(ShareParams(text: '【电工通】直播课堂：${widget.title}')),
           ),
         ],
       ),

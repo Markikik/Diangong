@@ -144,7 +144,7 @@ class _BookDetailPageState extends State<BookDetailPage> {
           IconButton(
             icon: const Icon(Icons.share_outlined),
             tooltip: '分享图书',
-            onPressed: () => Share.share('【电工通】图书：${widget.title}'),
+            onPressed: () => SharePlus.instance.share(ShareParams(text: '【电工通】图书：${widget.title}')),
           ),
         ],
       ),

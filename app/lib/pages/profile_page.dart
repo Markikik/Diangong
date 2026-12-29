@@ -227,9 +227,9 @@ class ProfilePage extends StatelessWidget {
                     context,
                     icon: Icons.share_outlined,
                     title: '分享电工通',
-                    onTap: () => Share.share(
+                    onTap: () => SharePlus.instance.share(ShareParams(text: 
                         '【电工通】电工考试免费刷题、模拟考试、实操接线与视频课程，备考好帮手！'),
-                  ),
+                  )),
                   const Divider(height: 1),
                   _tile(
                     context,

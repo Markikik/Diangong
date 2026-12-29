@@ -230,7 +230,7 @@ class _VideoPageState extends State<VideoPage> {
           IconButton(
             icon: const Icon(Icons.share_outlined),
             tooltip: '分享',
-            onPressed: () => Share.share('【电工通】${widget.title}'),
+            onPressed: () => SharePlus.instance.share(ShareParams(text: '【电工通】${widget.title}')),
           ),
         ],
       ),

@@ -397,7 +397,7 @@ class _ArticleDetailPageState extends State<ArticleDetailPage> {
             onPressed: () async {
               final article = await _future.catchError((_) =>
                   Article(id: widget.articleId, title: widget.title));
-              await Share.share('【电工通】${article.title}');
+              await SharePlus.instance.share(ShareParams(text: '【电工通】${article.title}'));
             },
           ),
         ],

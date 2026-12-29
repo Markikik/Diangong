@@ -194,7 +194,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             onPressed: () async {
               final course = await _future.catchError(
                   (_) => Course(id: widget.courseId, title: widget.title));
-              await Share.share('【电工通】免费课程：${course.title}');
+              await SharePlus.instance.share(ShareParams(text: '【电工通】免费课程：${course.title}'));
             },
           ),
         ],

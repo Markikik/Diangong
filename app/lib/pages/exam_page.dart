@@ -491,9 +491,9 @@ class ExamResultPage extends StatelessWidget {
                 child: FilledButton.icon(
                   icon: const Icon(Icons.share_outlined),
                   label: const Text('分享成绩'),
-                  onPressed: () => Share.share(
+                  onPressed: () => SharePlus.instance.share(ShareParams(text: 
                     '【电工通】我在${subjectName.isEmpty ? '' : subjectName}模拟考试中得了 $scoreText 分，答对 ${result.correctCount}/${result.total} 题！',
-                  ),
+                  )),
                 ),
               ),
               const SizedBox(width: 12),
