@@ -7,19 +7,32 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'articles_page.dart';
-import 'books_page.dart';
-import 'courses_page.dart';
 import 'exam_page.dart';
-import 'institutions_page.dart';
-import 'live_page.dart';
 import 'login_page.dart';
-import 'practical_page.dart';
-import 'practice_page.dart';
 import 'question_list_page.dart';
+import 'quiz_session.dart';
+import 'report_page.dart';
 import 'splash_page.dart';
 import 'vip_page.dart';
 
-/// 首页 banner / 金刚区链接分发：link_type/link_value 或标题关键词映射到真实页面。
+/// 已下线功能（机构/课程/直播/图书）的链接类型与关键词：
+/// banner/shortcut 指向这些时一律过滤，不留死链接。
+bool _isOfflineLink(String linkType, String title) {
+  final key = '${linkType.trim().toLowerCase()} $title';
+  return key.contains('course') ||
+      key.contains('institution') ||
+      key.contains('book') ||
+      key.contains('live') ||
+      key.contains('课程') ||
+      key.contains('机构') ||
+      key.contains('图书') ||
+      key.contains('直播') ||
+      key.contains('报名') ||
+      key.contains('教材') ||
+      key.contains('商城');
+}
+
+/// 首页 banner 链接分发：只保留在架功能，下线功能提示已下线。
 Future<void> openLink(
   BuildContext context, {
   required String linkType,
@@ -30,70 +43,35 @@ Future<void> openLink(
   final value = linkValue.trim();
   final id = int.tryParse(value);
 
-  if (type == 'url' || value.startsWith('http://') || value.startsWith('https://')) {
+  if (_isOfflineLink(type, title)) {
+    showSnack(context, '该功能已下线');
+    return;
+  }
+  if (type == 'url' ||
+      value.startsWith('http://') ||
+      value.startsWith('https://')) {
     if (value.isNotEmpty) {
-      await pushPage(context, Routes.h5, H5Page(url: value, title: title.isEmpty ? '详情' : title));
+      await pushPage(context, Routes.h5,
+          H5Page(url: value, title: title.isEmpty ? '详情' : title));
     }
     return;
   }
-  switch (type) {
-    case 'course':
-      if (id != null) {
-        await pushPage(context, Routes.courseDetail,
-            CourseDetailPage(courseId: id, title: title.isEmpty ? '课程详情' : title));
-        return;
-      }
-    case 'article':
-      if (id != null) {
-        await pushPage(context, Routes.articleDetail,
-            ArticleDetailPage(articleId: id, title: title.isEmpty ? '文章' : title));
-        return;
-      }
-    case 'institution':
-      if (id != null) {
-        await pushPage(context, Routes.institutionDetail,
-            InstitutionDetailPage(institutionId: id, title: title.isEmpty ? '机构详情' : title));
-        return;
-      }
-    case 'book':
-      if (id != null) {
-        await pushPage(context, Routes.bookDetail,
-            BookDetailPage(bookId: id, title: title.isEmpty ? '图书详情' : title));
-        return;
-      }
-    case 'live':
-      if (id != null) {
-        await pushPage(context, Routes.liveDetail,
-            LiveDetailPage(roomId: id, title: title.isEmpty ? '直播详情' : title));
-      } else {
-        await pushPage(context, Routes.live, const LivePage());
-      }
-      return;
+  if (type == 'article' && id != null) {
+    await pushPage(context, Routes.articleDetail,
+        ArticleDetailPage(articleId: id, title: title.isEmpty ? '文章' : title));
+    return;
   }
 
-  // 按类型名或标题关键词兜底映射
   final key = '$type $title';
   Future<void> go(String route, Widget page) => pushPage(context, route, page);
-  if (key.contains('practice') || key.contains('刷题') || key.contains('题库')) {
-    await go(Routes.practice, const PracticePage());
-  } else if (key.contains('exam') || key.contains('模考') || key.contains('模拟')) {
+  if (key.contains('exam') || key.contains('模考') || key.contains('模拟')) {
     await go(Routes.examIntro, const ExamIntroPage());
-  } else if (key.contains('practical') || key.contains('实操') || key.contains('接线')) {
-    await go(Routes.practical, const PracticalPage());
-  } else if (key.contains('live') || key.contains('直播')) {
-    await go(Routes.live, const LivePage());
-  } else if (key.contains('institution') || key.contains('机构') || key.contains('报名')) {
-    await go(Routes.institutions, const InstitutionsPage());
-  } else if (key.contains('book') || key.contains('图书') || key.contains('商城') || key.contains('教材')) {
-    await go(Routes.books, const BooksPage());
-  } else if (key.contains('course') || key.contains('课程') || key.contains('视频')) {
-    await go(Routes.courses, const CoursesPage());
-  } else if (key.contains('article') || key.contains('学习方法') || key.contains('文章')) {
+  } else if (key.contains('article') ||
+      key.contains('指南') ||
+      key.contains('文章')) {
     await go(Routes.articles, const ArticlesPage());
   } else if (key.contains('countdown') || key.contains('倒计时')) {
     await go(Routes.countdown, const CountdownPage());
-  } else if (key.contains('tools') || key.contains('辅助') || key.contains('工具')) {
-    await go(Routes.tools, const ToolsPage());
   } else if (key.contains('wrong') || key.contains('错题')) {
     if (await ensureLogin(context) && context.mounted) {
       await go(Routes.wrongBook, const QuestionListPage.wrong());
@@ -110,53 +88,44 @@ Future<void> openLink(
     } else if (context.mounted) {
       showSnack(context, '本期全部免费，VIP 后期开通');
     }
+  } else if (key.contains('practice') ||
+      key.contains('刷题') ||
+      key.contains('题库')) {
+    final subjectId = appState.subjectId;
+    await startQuiz(
+      context,
+      title: '顺序刷题',
+      mode: 'sequential',
+      resumeKey: subjectId == null ? null : sequentialResumeKey(subjectId),
+    );
   } else if (context.mounted) {
     showSnack(context, '该入口暂未开放');
   }
 }
 
-class _ShortcutEntry {
-  const _ShortcutEntry(this.title, this.icon, this.linkType);
-  final String title;
-  final IconData icon;
-  final String linkType;
+class _HomeBundle {
+  const _HomeBundle({
+    this.home = const HomeData(),
+    this.subjects = const [],
+    this.chapters = const [],
+    this.stats,
+    this.error,
+  });
+  final HomeData home;
+  final List<Subject> subjects;
+  final List<ChapterProgress> chapters;
+  final UserStats? stats;
+  final String? error;
+
+  int get totalQuestions {
+    if (stats != null && stats!.totalQuestions > 0)
+      return stats!.totalQuestions;
+    final sum = chapters.fold<int>(0, (a, c) => a + c.questionCount);
+    return sum;
+  }
 }
 
-const _fallbackShortcuts = <_ShortcutEntry>[
-  _ShortcutEntry('理论刷题', Icons.edit_note_outlined, 'practice'),
-  _ShortcutEntry('模拟考试', Icons.timer_outlined, 'exam'),
-  _ShortcutEntry('实操接线', Icons.cable_outlined, 'practical'),
-  _ShortcutEntry('视频课程', Icons.play_circle_outline, 'course_list'),
-  _ShortcutEntry('直播课堂', Icons.live_tv_outlined, 'live'),
-  _ShortcutEntry('机构报名', Icons.business_outlined, 'institution_list'),
-  _ShortcutEntry('图书商城', Icons.menu_book_outlined, 'book_list'),
-  _ShortcutEntry('学习方法', Icons.lightbulb_outline, 'article_list'),
-];
-
-IconData _iconForShortcut(Shortcut s) {
-  final key = '${s.icon} ${s.linkType} ${s.title}';
-  if (key.contains('exam') || key.contains('模考')) return Icons.timer_outlined;
-  if (key.contains('practical') || key.contains('实操')) return Icons.cable_outlined;
-  if (key.contains('live') || key.contains('直播')) return Icons.live_tv_outlined;
-  if (key.contains('institution') || key.contains('机构')) {
-    return Icons.business_outlined;
-  }
-  if (key.contains('book') || key.contains('图书')) return Icons.menu_book_outlined;
-  if (key.contains('course') || key.contains('课程')) {
-    return Icons.play_circle_outline;
-  }
-  if (key.contains('article') || key.contains('学习')) {
-    return Icons.lightbulb_outline;
-  }
-  if (key.contains('wrong') || key.contains('错题')) return Icons.error_outline;
-  if (key.contains('favorite') || key.contains('收藏')) return Icons.star_border;
-  if (key.contains('vip') || key.contains('会员')) {
-    return Icons.workspace_premium_outlined;
-  }
-  return Icons.edit_note_outlined;
-}
-
-/// 首页：banner / 金刚区 / 倒计时 / 推荐课程 / 学习文章。
+/// 首页：科目横滑 tab + 倒计时入口 + 金刚区（10 入口）+ 知识点练习卡与章节进度。
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -165,15 +134,20 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late Future<HomeData> _future;
+  late Future<_HomeBundle> _future;
   final _bannerController = PageController();
   int _bannerIndex = 0;
   Timer? _bannerTimer;
+  int? _lastSubjectId;
+  bool _lastLoggedIn = false;
 
   @override
   void initState() {
     super.initState();
-    _future = appState.api.home();
+    _lastSubjectId = appState.subjectId;
+    _lastLoggedIn = appState.isLoggedIn;
+    _future = _load();
+    appState.revision.addListener(_onStateChanged);
     _bannerTimer = Timer.periodic(const Duration(seconds: 4), (_) {
       if (!mounted || !_bannerController.hasClients) return;
       final page = _bannerController.page?.round() ?? 0;
@@ -187,14 +161,67 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    appState.revision.removeListener(_onStateChanged);
     _bannerTimer?.cancel();
     _bannerController.dispose();
     super.dispose();
   }
 
+  void _onStateChanged() {
+    if (appState.subjectId != _lastSubjectId ||
+        appState.isLoggedIn != _lastLoggedIn) {
+      _lastSubjectId = appState.subjectId;
+      _lastLoggedIn = appState.isLoggedIn;
+      if (mounted) setState(() => _future = _load());
+    }
+  }
+
+  Future<_HomeBundle> _load() async {
+    final subjectId = appState.subjectId;
+    HomeData home = const HomeData();
+    List<Subject> subjects = const [];
+    List<Chapter> chapters = const [];
+    UserStats? stats;
+    String? error;
+    try {
+      home = await appState.api.home();
+    } catch (e) {
+      error = errorMessage(e);
+    }
+    try {
+      subjects = await appState.api.subjects();
+    } catch (e) {
+      error ??= errorMessage(e);
+    }
+    if (subjectId != null) {
+      try {
+        chapters = await appState.api.chapters(subjectId);
+      } catch (_) {}
+      if (appState.isLoggedIn) {
+        try {
+          stats = await appState.api.stats(subjectId);
+        } catch (_) {}
+      }
+    }
+    return _HomeBundle(
+      home: home,
+      subjects: subjects,
+      chapters: mergeChapterProgress(chapters, stats?.chapters ?? const []),
+      stats: stats,
+      error: (subjects.isEmpty && home.banners.isEmpty && chapters.isEmpty)
+          ? error
+          : null,
+    );
+  }
+
   void _retry() {
     appState.refreshConfig();
-    setState(() => _future = appState.api.home());
+    setState(() => _future = _load());
+  }
+
+  Future<void> _afterReturn(Future<void> action) async {
+    await action;
+    if (mounted) setState(() => _future = _load());
   }
 
   @override
@@ -218,54 +245,47 @@ class _HomePageState extends State<HomePage> {
               icon: const Icon(Icons.place_outlined,
                   color: Colors.white, size: 16),
               label: Text(
-                [
-                  if (appState.subjectName.isNotEmpty) appState.subjectName,
-                  if (appState.province.isNotEmpty) appState.province,
-                ].join(' · ').isEmpty
-                    ? '选科目'
-                    : [
-                        if (appState.subjectName.isNotEmpty)
-                          appState.subjectName,
-                        if (appState.province.isNotEmpty) appState.province,
-                      ].join(' · '),
+                appState.province.isEmpty ? '选省份' : appState.province,
                 style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
             ),
           ),
         ],
       ),
-      body: FutureBuilder<HomeData>(
+      body: FutureBuilder<_HomeBundle>(
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const LoadingView();
           }
-          if (snapshot.hasError) {
-            return ListView(
-              padding: const EdgeInsets.only(bottom: 24),
-              children: [
-                SizedBox(
-                  height: 300,
-                  child: ErrorView(
-                    message: errorMessage(snapshot.error!),
-                    onRetry: _retry,
-                  ),
-                ),
-                const SectionHeader(title: '离线可用'),
-                _shortcutGrid(context, const []),
-                const CountdownCard(),
-              ],
-            );
-          }
-          final data = snapshot.data ?? const HomeData();
+          final data = snapshot.data ?? const _HomeBundle();
+          final banners = data.home.banners
+              .where((b) => !_isOfflineLink(b.linkType, b.title))
+              .toList();
           return RefreshIndicator(
             onRefresh: () async => _retry(),
             child: ListView(
               padding: const EdgeInsets.only(bottom: 24),
               children: [
-                if (data.banners.isNotEmpty) _bannerCarousel(data.banners),
-                _shortcutGrid(context, data.shortcuts),
-                const CountdownCard(),
+                _subjectTabs(data.subjects),
+                _countdownEntry(),
+                if (snapshot.hasError || data.error != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.cloud_off_outlined,
+                            color: AppColors.amberDark),
+                        title:
+                            Text(data.error ?? errorMessage(snapshot.error!)),
+                        subtitle: const Text('下方入口仍可尝试，点此重试'),
+                        trailing: const Icon(Icons.refresh),
+                        onTap: _retry,
+                      ),
+                    ),
+                  ),
+                if (banners.isNotEmpty) _bannerCarousel(banners),
+                _kingGrid(data),
                 ListenableBuilder(
                   listenable: appState.revision,
                   builder: (context, _) {
@@ -290,38 +310,30 @@ class _HomePageState extends State<HomePage> {
                     );
                   },
                 ),
-                SectionHeader(
-                  title: '推荐课程',
-                  actionLabel: '全部课程',
-                  onAction: () =>
-                      pushPage(context, Routes.courses, const CoursesPage()),
-                ),
-                if (data.courses.isEmpty)
+                _knowledgeCard(data),
+                const SectionHeader(title: '章节练习'),
+                if (data.chapters.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('暂无推荐课程，去课程页看看',
+                    child: Text('暂无章节数据，请确认已选择科目并下拉刷新',
                         style: TextStyle(color: AppColors.textSecondary)),
                   )
                 else
-                  for (final course in data.courses.take(5))
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: CourseCard(course: course),
+                  for (var i = 0; i < data.chapters.length; i++)
+                    ChapterProgressTile(
+                      index: i,
+                      chapter: data.chapters[i],
+                      loggedIn: appState.isLoggedIn,
+                      onTap: () => _startChapter(data.chapters[i]),
                     ),
-                SectionHeader(
-                  title: '学习方法',
-                  actionLabel: '更多文章',
-                  onAction: () =>
-                      pushPage(context, Routes.articles, const ArticlesPage()),
-                ),
-                if (data.articles.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('暂无文章，服务器添加后将在这里展示',
-                        style: TextStyle(color: AppColors.textSecondary)),
-                  )
-                else
-                  for (final article in data.articles.take(5))
+                if (data.home.articles.isNotEmpty) ...[
+                  SectionHeader(
+                    title: '实用指南',
+                    actionLabel: '更多文章',
+                    onAction: () => pushPage(
+                        context, Routes.articles, const ArticlesPage()),
+                  ),
+                  for (final article in data.home.articles.take(5))
                     Card(
                       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                       child: ListTile(
@@ -341,6 +353,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                     ),
+                ],
               ],
             ),
           );
@@ -349,20 +362,349 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget _subjectTabs(List<Subject> subjects) {
+    if (subjects.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                appState.subjectName.isEmpty ? '尚未选择科目' : appState.subjectName,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ),
+            TextButton(
+              onPressed: () => pushPage(
+                  context, Routes.selectSubject, const SelectSubjectPage()),
+              child: const Text('选择科目'),
+            ),
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      height: 54,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+        children: [
+          for (final subject in subjects)
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: ChoiceChip(
+                label: Text(subject.name),
+                selected: appState.subjectId == subject.id,
+                onSelected: (_) async {
+                  if (appState.subjectId == subject.id) return;
+                  await appState.saveSelection(
+                    subjectId: subject.id,
+                    subjectName: subject.name,
+                    province: appState.province,
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _countdownEntry() {
+    return ListenableBuilder(
+      listenable: appState.revision,
+      builder: (context, _) {
+        final date = appState.examDate;
+        final days = date == null
+            ? null
+            : DateTime(date.year, date.month, date.day)
+                .difference(DateTime.now().copyWith(
+                    hour: 0,
+                    minute: 0,
+                    second: 0,
+                    millisecond: 0,
+                    microsecond: 0))
+                .inDays;
+        return Card(
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: ListTile(
+            leading:
+                const Icon(Icons.timer_outlined, color: AppColors.amberDark),
+            title: const Text('考试倒计时',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(date == null
+                ? '尚未设置考试日期'
+                : days! < 0
+                    ? '考试日期已过，点击重新设置'
+                    : '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')} 考试'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  date == null || days! < 0 ? '设置' : '剩余 $days 天',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, color: AppColors.navy),
+                ),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
+            onTap: () =>
+                pushPage(context, Routes.countdown, const CountdownPage()),
+          ),
+        );
+      },
+    );
+  }
+
+  void _startChapter(ChapterProgress chapter) {
+    final subjectId = appState.subjectId;
+    _afterReturn(startQuiz(
+      context,
+      title: chapter.name,
+      mode: 'chapter',
+      chapterId: chapter.id,
+      resumeKey:
+          subjectId == null ? null : chapterResumeKey(subjectId, chapter.id),
+      totalCount: chapter.questionCount > 0 ? chapter.questionCount : null,
+    ));
+  }
+
+  Widget _kingGrid(_HomeBundle data) {
+    final subjectId = appState.subjectId;
+    final entries = <(String, IconData, VoidCallback)>[
+      (
+        '智能刷题',
+        Icons.edit_note_outlined,
+        () => _afterReturn(startQuiz(
+              context,
+              title: '顺序刷题',
+              mode: 'sequential',
+              resumeKey:
+                  subjectId == null ? null : sequentialResumeKey(subjectId),
+              totalCount: data.totalQuestions > 0 ? data.totalQuestions : null,
+            )),
+      ),
+      (
+        '模拟试卷',
+        Icons.timer_outlined,
+        () => _afterReturn(
+            pushPage(context, Routes.examIntro, const ExamIntroPage())),
+      ),
+      (
+        '高频错题',
+        Icons.priority_high_outlined,
+        () async {
+          if (await ensureLogin(context) && context.mounted) {
+            await _afterReturn(pushPage(context, Routes.wrongBook,
+                const QuestionListPage.highFreqWrong()));
+          }
+        },
+      ),
+      (
+        '自定义练习',
+        Icons.tune_outlined,
+        () => _afterReturn(showCustomPractice(context)),
+      ),
+      (
+        '实用指南',
+        Icons.lightbulb_outline,
+        () => pushPage(context, Routes.articles, const ArticlesPage()),
+      ),
+      (
+        '错题本',
+        Icons.error_outline,
+        () async {
+          if (await ensureLogin(context) && context.mounted) {
+            await _afterReturn(pushPage(
+                context, Routes.wrongBook, const QuestionListPage.wrong()));
+          }
+        },
+      ),
+      (
+        '我的收藏',
+        Icons.star_border,
+        () async {
+          if (await ensureLogin(context) && context.mounted) {
+            await _afterReturn(pushPage(
+                context, Routes.favorites, const QuestionListPage.favorites()));
+          }
+        },
+      ),
+      (
+        '成绩单',
+        Icons.assignment_outlined,
+        () async {
+          if (await ensureLogin(context) && context.mounted) {
+            await _afterReturn(
+                pushPage(context, Routes.examRecords, const ExamRecordsPage()));
+          }
+        },
+      ),
+      (
+        '排行榜',
+        Icons.emoji_events_outlined,
+        () => pushPage(context, Routes.ranking, const RankingPage()),
+      ),
+      (
+        '数据报告',
+        Icons.bar_chart_outlined,
+        () => _afterReturn(
+            pushPage(context, Routes.report, const DataReportPage())),
+      ),
+    ];
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 5,
+            mainAxisSpacing: 14,
+          ),
+          itemCount: entries.length,
+          itemBuilder: (context, i) {
+            final entry = entries[i];
+            return InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: entry.$3,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircleAvatar(
+                    radius: 23,
+                    backgroundColor: AppColors.navy.withValues(alpha: 0.08),
+                    foregroundColor: AppColors.navy,
+                    child: Icon(entry.$2, size: 23),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(entry.$1,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12)),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _knowledgeCard(_HomeBundle data) {
+    final stats = data.stats;
+    final loggedIn = appState.isLoggedIn && stats != null;
+    final total = data.totalQuestions;
+    final answered = stats?.answeredQuestions ?? 0;
+    final ratio = total <= 0 ? 0.0 : (answered / total).clamp(0.0, 1.0);
+    final currentChapter =
+        data.chapters.where((c) => !c.finished).firstOrNull ??
+            data.chapters.firstOrNull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionHeader(title: '知识点练习'),
+        Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 82,
+                  height: 82,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CircularProgressIndicator(
+                        value: loggedIn ? ratio : 0,
+                        strokeWidth: 8,
+                        color: AppColors.amber,
+                        backgroundColor: AppColors.divider,
+                      ),
+                      Center(
+                        child: Text(
+                          loggedIn ? '${(ratio * 100).round()}%' : '--',
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.navy),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        loggedIn ? '已刷 $answered / $total 题' : '共 $total 题',
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        loggedIn
+                            ? '正确率 ${stats.accuracy == null ? '--' : '${stats.accuracy!.round()}%'}'
+                                '${currentChapter == null ? '' : ' · 当前：${currentChapter.name}'}'
+                            : '登录后看刷题进度与正确率',
+                        style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                            height: 1.5),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: () {
+                          if (!appState.isLoggedIn) {
+                            _afterReturn(ensureLogin(context).then((_) {}));
+                          } else if (currentChapter != null) {
+                            _startChapter(currentChapter);
+                          } else {
+                            final subjectId = appState.subjectId;
+                            _afterReturn(startQuiz(
+                              context,
+                              title: '顺序刷题',
+                              mode: 'sequential',
+                              resumeKey: subjectId == null
+                                  ? null
+                                  : sequentialResumeKey(subjectId),
+                              totalCount: total > 0 ? total : null,
+                            ));
+                          }
+                        },
+                        child: Text(appState.isLoggedIn ? '开始练习' : '登录后练习'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _bannerCarousel(List<BannerItem> banners) {
     return Column(
       children: [
         SizedBox(
-          height: 158,
+          height: 150,
           child: PageView.builder(
             controller: _bannerController,
-            onPageChanged: (i) => setState(() => _bannerIndex = i % banners.length),
+            onPageChanged: (i) =>
+                setState(() => _bannerIndex = i % banners.length),
             itemBuilder: (context, i) {
               final banner = banners[i % banners.length];
               return Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(14),
                   onTap: () => openLink(
                     context,
                     linkType: banner.linkType,
@@ -375,7 +717,7 @@ class _HomePageState extends State<HomePage> {
                       CoverImage(
                         url: banner.imageUrl,
                         icon: Icons.bolt,
-                        borderRadius: 16,
+                        borderRadius: 14,
                       ),
                       Positioned(
                         left: 16,
@@ -389,7 +731,9 @@ class _HomePageState extends State<HomePage> {
                             color: Colors.white,
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
-                            shadows: [Shadow(color: Colors.black54, blurRadius: 6)],
+                            shadows: [
+                              Shadow(color: Colors.black54, blurRadius: 6)
+                            ],
                           ),
                         ),
                       ),
@@ -408,7 +752,8 @@ class _HomePageState extends State<HomePage> {
                 Container(
                   width: i == _bannerIndex ? 16 : 6,
                   height: 6,
-                  margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
                   decoration: BoxDecoration(
                     color: i == _bannerIndex
                         ? AppColors.amberDark
@@ -419,59 +764,6 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
       ],
-    );
-  }
-
-  Widget _shortcutGrid(BuildContext context, List<Shortcut> shortcuts) {
-    final entries = shortcuts.isNotEmpty
-        ? shortcuts
-            .map((s) => (s.title, _iconForShortcut(s), s.linkType, s.linkValue))
-            .toList()
-        : _fallbackShortcuts
-            .map((e) => (e.title, e.icon, e.linkType, ''))
-            .toList();
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
-            mainAxisSpacing: 12,
-          ),
-          itemCount: entries.length,
-          itemBuilder: (context, i) {
-            final entry = entries[i];
-            return InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => openLink(
-                context,
-                linkType: entry.$3,
-                linkValue: entry.$4,
-                title: entry.$1,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: AppColors.navy.withValues(alpha: 0.08),
-                    foregroundColor: AppColors.navy,
-                    child: Icon(entry.$2, size: 24),
-                  ),
-                  const SizedBox(height: 7),
-                  Text(entry.$1,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12)),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
     );
   }
 }

@@ -107,6 +107,9 @@ CREATE TABLE IF NOT EXISTS orders (
   amount_fen INTEGER DEFAULT 0, channel TEXT DEFAULT '', status TEXT DEFAULT '',
   created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS correction (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, question_id INTEGER NOT NULL,
+  content TEXT NOT NULL, status TEXT DEFAULT 'pending', created_at TEXT NOT NULL);
 `);
 
 // ---------------------------------------------------------------- helpers
@@ -241,11 +244,17 @@ function getConfig() {
 }
 
 // ---------------------------------------------------------------- seed
-// 科目码与 data/ 约定一致：dydg=低压电工 / gydg=高压电工 / hg=焊工；章节与样题分布一致
+// 科目码与 data/ 约定一致（八科）：电工五科 + 熔化焊接与热切割 + 高处作业 + 涉氨制冷
+// 防爆电气不设独立科目（已并入低压电工）；hg 原「焊工」改名为「熔化焊接与热切割」，code 不变
 const SUBJECT_SEED = [
   { name: '低压电工', code: 'dydg', chapters: ['电工基础', '安全用电', '电气线路', '电机与控制', '照明与动力', '仪表测量', '接地与防雷', '消防与急救'] },
   { name: '高压电工', code: 'gydg', chapters: ['高压基础与设备', '高压安全操作', '继电保护与互感器', '变压器运行'] },
-  { name: '焊工', code: 'hg', chapters: ['焊接基础', '焊接安全', '焊接工艺'] },
+  { name: '电力电缆', code: 'dldl', chapters: ['电缆基础与结构', '电缆敷设与安装', '电缆附件与接头', '电缆运行维护与故障'] },
+  { name: '继电保护', code: 'jdbh', chapters: ['保护原理与配置', '线路保护', '元件保护', '二次回路与自动装置'] },
+  { name: '电气试验', code: 'dqsy', chapters: ['试验基础与仪表', '绝缘试验', '耐压与介质试验', '设备试验与安全'] },
+  { name: '熔化焊接与热切割', code: 'hg', chapters: ['焊接基础', '焊接安全', '焊接工艺'] },
+  { name: '高处作业', code: 'gczy', chapters: ['高处作业基础与防护', '脚手架与梯子', '防坠落用品', '高处作业安全与应急'] },
+  { name: '涉氨制冷', code: 'sazl', chapters: ['制冷基础与氨的性质', '制冷系统与设备', '涉氨安全与防护', '事故应急与处置'] },
 ];
 // 内置 6 道自写示例题（data/seed-questions.json 未到位时的兜底；自创题面，非第三方题库）
 const BUILTIN_QUESTIONS = [
@@ -265,11 +274,11 @@ const BUILTIN_QUESTIONS = [
     stem: '下列哪些属于保证电气作业安全的技术措施？（多选）',
     options: ['停电', '验电', '装设接地线', '悬挂标示牌和装设遮栏'], answer: [0, 1, 2, 3],
     explanation: '停电、验电、接地、悬挂标示牌/遮栏是常见的保证安全技术措施。' },
-  { subject: '焊工', chapter: '焊接安全', type: 'single', difficulty: 1,
+  { subject: '熔化焊接与热切割', chapter: '焊接安全', type: 'single', difficulty: 1,
     stem: '电弧焊时佩戴防护面罩，主要是为了防护什么？',
     options: ['弧光辐射与飞溅', '噪声', '粉尘气味', '地面湿滑'], answer: [0],
     explanation: '防护面罩主要遮挡电弧强光、紫外线辐射和熔渣飞溅，保护眼睛与面部。' },
-  { subject: '焊工', chapter: '焊接安全', type: 'judge', difficulty: 1,
+  { subject: '熔化焊接与热切割', chapter: '焊接安全', type: 'judge', difficulty: 1,
     stem: '在潮湿环境中进行电焊作业，可以不穿绝缘鞋。',
     options: ['正确', '错误'], answer: [1],
     explanation: '潮湿环境导电性增强，更应穿绝缘鞋并采取防触电措施。' },
@@ -281,14 +290,26 @@ function ensureSubject(nameOrCode) {
   const alias = {
     low: '低压电工', low_voltage: '低压电工', dydg: '低压电工', '低压': '低压电工',
     high: '高压电工', high_voltage: '高压电工', gydg: '高压电工', '高压': '高压电工',
-    welder: '焊工', welding: '焊工', hg: '焊工', '焊接': '焊工',
+    dldl: '电力电缆', '电缆': '电力电缆',
+    jdbh: '继电保护',
+    dqsy: '电气试验',
+    welder: '熔化焊接与热切割', welding: '熔化焊接与热切割', hg: '熔化焊接与热切割',
+    '焊工': '熔化焊接与热切割', '焊接': '熔化焊接与热切割',
+    gczy: '高处作业', '高处': '高处作业',
+    sazl: '涉氨制冷', '制冷': '涉氨制冷',
   };
   const name = alias[key] || key;
-  let row = get('SELECT * FROM subject WHERE name = ? OR code = ?', name, key);
+  const seed = SUBJECT_SEED.find((s) => s.name === name || s.code === key);
+  // 先按 code 找（科目改名时 code 不变，如 hg 焊工→熔化焊接与热切割，避免重复建科）
+  let row = seed
+    ? get('SELECT * FROM subject WHERE code = ? OR name = ?', seed.code, name)
+    : get('SELECT * FROM subject WHERE name = ? OR code = ?', name, key);
   if (!row) {
-    const seed = SUBJECT_SEED.find((s) => s.name === name);
-    const info = run('INSERT INTO subject (name, code) VALUES (?, ?)', name, seed ? seed.code : key);
+    const info = run('INSERT INTO subject (name, code) VALUES (?, ?)', seed ? seed.name : name, seed ? seed.code : key);
     row = get('SELECT * FROM subject WHERE id = ?', Number(info.lastInsertRowid));
+  } else if (seed && row.name !== seed.name) {
+    run('UPDATE subject SET name = ? WHERE id = ?', seed.name, row.id);
+    row = get('SELECT * FROM subject WHERE id = ?', row.id);
   }
   return row;
 }
@@ -401,12 +422,12 @@ function seed() {
   for (const q of BUILTIN_QUESTIONS) if (insertQuestionDedup(q) === 'inserted') builtinInserted++;
   if (builtinInserted) console.log(`[seed] 内置示例题补入 ${builtinInserted} 道`);
 
-  const low = ensureSubject('低压电工'); const high = ensureSubject('高压电工'); const welder = ensureSubject('焊工');
+  const low = ensureSubject('低压电工'); const high = ensureSubject('高压电工'); const welder = ensureSubject('熔化焊接与热切割');
   if (count('course') === 0) {
     const courses = [
       ['低压电工入门精讲（示例）', low.id, '从电工基础到安全用电，适合零基础备考低压电工证。视频为公开测试流（测试源）。'],
       ['高压电工安全操作（示例）', high.id, '高压设备操作规范与安全措施讲解。视频为公开测试流（测试源）。'],
-      ['焊工实操基础（示例）', welder.id, '焊接基础与安全防护入门。视频为公开测试流（测试源）。'],
+      ['熔化焊接与热切割实操基础（示例）', welder.id, '焊接基础与安全防护入门。视频为公开测试流（测试源）。'],
       ['考前冲刺：高频考点串讲（示例）', low.id, '考前一周高频考点梳理。视频为公开测试流（测试源）。'],
     ];
     courses.forEach(([title, sid, intro], i) => {
@@ -474,7 +495,8 @@ function seed() {
       ['电工证备考：先刷题还是先看课？', '学习方法', '<p>建议先用章节练习摸清薄弱点，再针对性看课程，最后用模拟考试检验。每天保持固定刷题量，错题及时复盘。</p>'],
       ['错题本的正确用法', '学习方法', '<p>做错的题会自动进入错题本。隔天重做错题，能连续做对两次再移出，记忆更牢固。</p>'],
       ['模拟考试时间分配技巧', '考试技巧', '<p>先易后难，判断题快速作答，多选题谨慎选择，留出时间检查标记题。</p>'],
-      ['特种作业证复审提醒', '运营', '<p>电工、焊工等特种作业证需按规定复审，请提前关注证件有效期，避免过期。</p>'],
+      ['特种作业证换证提醒（新规）', '运营', '<p>新规取消定期复审：特种作业操作证6年一换证，有效期内不单独复审；到期前6个月参加理论培训并通过理论考试即可换证，不考实操。请提前关注证件有效期。</p>'],
+      ['新规要点：高压证、低处与跨省通办', '运营', '<p>高压电工证可直接从事低压作业；电工、焊工在本职作业范围内不再重复考取高处作业证；特种作业证跨省通办，取消户籍和从业地限制，可在异地报考换证。</p>'],
     ];
     articles.forEach(([title, category, html], i) =>
       run('INSERT INTO article (title, category, content_html, sort, status) VALUES (?,?,?,?,1)', title, category, html, i));
@@ -521,6 +543,80 @@ route('PUT', '/api/me', async (req, res, ctx) => {
       ...fields.map((f) => String(body[f])), ctx.user.id);
   }
   ok(res, publicUser(get('SELECT * FROM user WHERE id = ?', ctx.user.id)));
+}, { auth: true });
+
+route('GET', '/api/me/stats', (req, res, ctx) => {
+  const rawSid = ctx.url.searchParams.get('subject_id');
+  let sid = null;
+  if (rawSid !== null && rawSid !== '') {
+    sid = Number(rawSid);
+    if (!Number.isInteger(sid) || sid <= 0) return fail(res, 400, 'subject_id 不正确');
+    if (!get('SELECT id FROM subject WHERE id = ?', sid)) return fail(res, 404, '科目不存在');
+  }
+  const uid = ctx.user.id;
+  // sid 为 null 时全部科目口径：各查询的科目条件退化为恒真
+  const qWhere = sid ? 'q.subject_id = ?' : '1 = 1';
+  const qArgs = sid ? [sid] : [];
+  const totalQuestions = get(
+    `SELECT COUNT(*) AS c FROM question q WHERE q.status = 1 AND ${qWhere}`, ...qArgs).c;
+  const answered = get(
+    `SELECT COUNT(DISTINCT a.question_id) AS distinct_count, COUNT(*) AS answer_count,
+            COALESCE(SUM(a.correct), 0) AS correct_count
+     FROM answer_record a JOIN question q ON q.id = a.question_id
+     WHERE a.user_id = ? AND ${qWhere}`, uid, ...qArgs);
+  const wrongCount = get(
+    `SELECT COUNT(*) AS c FROM wrong_book w JOIN question q ON q.id = w.question_id
+     WHERE w.user_id = ? AND ${qWhere}`, uid, ...qArgs).c;
+  const favoriteCount = get(
+    `SELECT COUNT(*) AS c FROM favorite f JOIN question q ON q.id = f.question_id
+     WHERE f.user_id = ? AND ${qWhere}`, uid, ...qArgs).c;
+  const examWhere = sid ? 'AND subject_id = ?' : '';
+  const examAgg = get(
+    `SELECT COUNT(*) AS exam_count, MAX(score) AS best_score
+     FROM exam_record WHERE user_id = ? ${examWhere}`, uid, ...qArgs);
+  const latestExam = get(
+    `SELECT score FROM exam_record WHERE user_id = ? ${examWhere} ORDER BY id DESC LIMIT 1`,
+    uid, ...qArgs);
+  const chapters = sid ? all(
+    `SELECT c.id, c.name,
+            (SELECT COUNT(*) FROM question q WHERE q.chapter_id = c.id AND q.status = 1) AS question_count,
+            (SELECT COUNT(DISTINCT a.question_id) FROM answer_record a
+               JOIN question q ON q.id = a.question_id
+              WHERE a.user_id = ? AND q.chapter_id = c.id) AS answered_count
+     FROM chapter c WHERE c.subject_id = ? ORDER BY c.sort, c.id`, uid, sid) : [];
+  ok(res, {
+    subject_id: sid,
+    total_questions: totalQuestions,
+    answered_questions: answered.distinct_count,
+    answer_count: answered.answer_count,
+    correct_count: answered.correct_count,
+    accuracy: answered.answer_count > 0
+      ? Math.round((answered.correct_count / answered.answer_count) * 100) : null,
+    wrong_count: wrongCount,
+    favorite_count: favoriteCount,
+    exam_count: examAgg.exam_count,
+    best_score: examAgg.best_score,
+    latest_score: latestExam ? latestExam.score : null,
+    chapters,
+  });
+}, { auth: true });
+route('POST', '/api/me/reset-records', (req, res, ctx) => {
+  const uid = ctx.user.id;
+  let deleted;
+  db.exec('BEGIN');
+  try {
+    deleted = {
+      answers: Number(run('DELETE FROM answer_record WHERE user_id = ?', uid).changes),
+      wrong: Number(run('DELETE FROM wrong_book WHERE user_id = ?', uid).changes),
+      exams: Number(run('DELETE FROM exam_record WHERE user_id = ?', uid).changes),
+    };
+    run('DELETE FROM exam_paper WHERE user_id = ?', uid);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+  ok(res, { deleted });
 }, { auth: true });
 
 // ---- 首页 / 运营
@@ -579,10 +675,16 @@ route('GET', '/api/questions', (req, res, ctx) => {
 });
 route('GET', '/api/questions/wrong', (req, res, ctx) => {
   const { pageSize, offset } = pageParams(ctx.url);
-  const total = count('wrong_book', 'WHERE user_id = ?', ctx.user.id);
+  // min_wrong（高频错题）：只返回 wrong_count >= min_wrong；不传/非法时行为不变
+  const minWrongRaw = ctx.url.searchParams.get('min_wrong');
+  const minWrong = minWrongRaw === null ? null : parseInt(minWrongRaw, 10);
+  const conds = ['w.user_id = ?']; const args = [ctx.user.id];
+  if (Number.isInteger(minWrong) && minWrong > 0) { conds.push('w.wrong_count >= ?'); args.push(minWrong); }
+  const where = `WHERE ${conds.join(' AND ')}`;
+  const total = get(`SELECT COUNT(*) AS c FROM wrong_book w ${where}`, ...args).c;
   const rows = all(`SELECT q.*, w.wrong_count, w.last_wrong_at FROM wrong_book w
                     JOIN question q ON q.id = w.question_id
-                    WHERE w.user_id = ? ORDER BY w.last_wrong_at DESC LIMIT ? OFFSET ?`, ctx.user.id, pageSize, offset);
+                    ${where} ORDER BY w.last_wrong_at DESC LIMIT ? OFFSET ?`, ...args, pageSize, offset);
   paged(res, ctx.url, total, rows.map((r) => mapQuestion(r, { userId: ctx.user.id })));
 }, { auth: true });
 route('GET', '/api/questions/favorites', (req, res, ctx) => {
@@ -620,19 +722,60 @@ route('POST', '/api/favorites/:question_id', (req, res, ctx) => {
   ok(res, { favorited: true });
 }, { auth: true });
 
+route('POST', '/api/corrections', async (req, res, ctx) => {
+  const body = await readJson(req);
+  const qid = Number(body.question_id);
+  const content = String(body.content || '').trim();
+  if (!qid || !get('SELECT id FROM question WHERE id = ?', qid)) return fail(res, 404, '题目不存在');
+  if (!content) return fail(res, 400, '请填写纠错内容');
+  if (content.length > 1000) return fail(res, 400, '纠错内容不能超过 1000 字');
+  const info = run('INSERT INTO correction (user_id, question_id, content, created_at) VALUES (?,?,?,?)',
+    ctx.user.id, qid, content, now());
+  ok(res, { id: Number(info.lastInsertRowid), question_id: qid, created_at: now() });
+}, { auth: true });
+
 // ---- 模拟考试
 route('POST', '/api/exams/paper', async (req, res, ctx) => {
   const body = await readJson(req);
   const sid = Number(body.subject_id);
   if (!sid || !get('SELECT id FROM subject WHERE id = ?', sid)) return fail(res, 400, '请选择科目');
-  const pool = all('SELECT * FROM question WHERE subject_id = ? AND status = 1 ORDER BY RANDOM() LIMIT 100', sid);
+  // 组卷规则：100 题（池子不足取全部），判断:单选 ≈ 40:60 分池抽取，
+  // 某类不足用剩余题（另一类/多选）补足，总数凑满 min(100, 池子题数)
+  const pool = all('SELECT * FROM question WHERE subject_id = ? AND status = 1 ORDER BY RANDOM()', sid);
   if (pool.length === 0) return fail(res, 400, '该科目暂无题目，无法组卷');
+  const targetTotal = Math.min(100, pool.length);
+  const judgeTarget = Math.round(targetTotal * 0.4);
+  const singleTarget = targetTotal - judgeTarget;
+  const byType = { judge: [], single: [], multi: [], other: [] };
+  for (const q of pool) (byType[q.type] || byType.other).push(q);
+  const picked = [
+    ...byType.judge.slice(0, judgeTarget),
+    ...byType.single.slice(0, singleTarget),
+  ];
+  if (picked.length < targetTotal) {
+    const pickedIds = new Set(picked.map((q) => q.id));
+    for (const q of pool) { // pool 已随机序，剩余题依次补足
+      if (picked.length >= targetTotal) break;
+      if (!pickedIds.has(q.id)) picked.push(q);
+    }
+  }
+  // 打乱题序，避免判断/单选分段出现
+  for (let i = picked.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [picked[i], picked[j]] = [picked[j], picked[i]];
+  }
+  const composition = { judge: 0, single: 0, multi: 0 };
+  for (const q of picked) if (composition[q.type] !== undefined) composition[q.type]++;
   const info = run('INSERT INTO exam_paper (user_id, subject_id, question_ids_json, created_at) VALUES (?,?,?,?)',
-    ctx.user.id, sid, JSON.stringify(pool.map((q) => q.id)), now());
+    ctx.user.id, sid, JSON.stringify(picked.map((q) => q.id)), now());
   ok(res, {
     paper_id: Number(info.lastInsertRowid), subject_id: sid,
-    questions: pool.map((q) => mapQuestion(q, { withAnswer: false })), // 模考不带答案
-    duration_sec: Math.max(300, pool.length * 60), pass_score: 60, total: 100,
+    questions: picked.map((q) => mapQuestion(q, { withAnswer: false })), // 模考不带答案/解析
+    question_count: picked.length,
+    composition,
+    // 100 题 120 分钟；池子少时按题数比例，不少于 30 分钟
+    duration_sec: Math.max(1800, Math.round((picked.length / 100) * 7200)),
+    pass_score: 80, total: 100,
   });
 }, { auth: true });
 route('POST', '/api/exams/submit', async (req, res, ctx) => {
@@ -666,7 +809,7 @@ route('POST', '/api/exams/submit', async (req, res, ctx) => {
   ok(res, {
     record_id: Number(info.lastInsertRowid), score, total,
     correct_count: correctCount, question_count: qids.length,
-    passed: score >= 60, pass_score: 60, detail,
+    passed: score >= 80, pass_score: 80, detail,
   });
 }, { auth: true });
 route('GET', '/api/exams/records', (req, res, ctx) => {
@@ -927,6 +1070,15 @@ route('GET', '/api/admin/users', (req, res, ctx) => {
   const { pageSize, offset } = pageParams(ctx.url);
   paged(res, ctx.url, count('user'),
     all('SELECT * FROM user ORDER BY id DESC LIMIT ? OFFSET ?', pageSize, offset).map(publicUser));
+}, { admin: true });
+route('GET', '/api/admin/corrections', (req, res, ctx) => {
+  const { pageSize, offset } = pageParams(ctx.url);
+  const list = all(`SELECT c.*, u.phone AS user_phone, u.nickname AS user_nickname, q.stem AS question_stem
+                    FROM correction c
+                    LEFT JOIN user u ON u.id = c.user_id
+                    LEFT JOIN question q ON q.id = c.question_id
+                    ORDER BY c.id DESC LIMIT ? OFFSET ?`, pageSize, offset);
+  paged(res, ctx.url, count('correction'), list);
 }, { admin: true });
 route('GET', '/api/admin/leads', (req, res, ctx) => {
   const { pageSize, offset } = pageParams(ctx.url);

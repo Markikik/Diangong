@@ -5,7 +5,8 @@ import 'dart:convert';
 int asInt(dynamic v, [int fallback = 0]) {
   if (v is int) return v;
   if (v is num) return v.toInt();
-  if (v is String) return int.tryParse(v) ?? double.tryParse(v)?.toInt() ?? fallback;
+  if (v is String)
+    return int.tryParse(v) ?? double.tryParse(v)?.toInt() ?? fallback;
   return fallback;
 }
 
@@ -49,7 +50,8 @@ List<dynamic> asList(dynamic v) {
 }
 
 /// 分页信封 data: {list,total,page,pageSize}；也兼容 data 直接是数组。
-List<T> parsePageList<T>(dynamic data, T Function(Map<String, dynamic>) fromJson) {
+List<T> parsePageList<T>(
+    dynamic data, T Function(Map<String, dynamic>) fromJson) {
   final raw = data is Map ? asList(data['list']) : asList(data);
   return raw.map((e) => fromJson(asMap(e))).toList();
 }
@@ -114,14 +116,120 @@ class AppUser {
 }
 
 class Subject {
-  const Subject({required this.id, required this.name, this.code = ''});
+  const Subject({
+    required this.id,
+    required this.name,
+    this.code = '',
+    this.questionCount = 0,
+  });
   final int id;
   final String name;
   final String code;
+  final int questionCount;
   factory Subject.fromJson(Map<String, dynamic> j) => Subject(
         id: asInt(j['id']),
         name: asStr(j['name']),
         code: asStr(j['code']),
+        questionCount: asInt(
+            j['question_count'] ?? j['count'] ?? j['total'] ?? j['questions']),
+      );
+}
+
+/// 章节刷题进度（stats.chapters 与章节接口合并后使用）。
+class ChapterProgress {
+  const ChapterProgress({
+    required this.id,
+    required this.name,
+    this.questionCount = 0,
+    this.answeredCount = 0,
+  });
+  final int id;
+  final String name;
+  final int questionCount;
+  final int answeredCount;
+
+  double get ratio =>
+      questionCount <= 0 ? 0 : (answeredCount / questionCount).clamp(0, 1);
+  bool get finished => questionCount > 0 && answeredCount >= questionCount;
+
+  factory ChapterProgress.fromJson(Map<String, dynamic> j) => ChapterProgress(
+        id: asInt(j['id'] ?? j['chapter_id']),
+        name: asStr(j['name']),
+        questionCount: asInt(j['question_count'] ?? j['count'] ?? j['total']),
+        answeredCount: asInt(j['answered_count'] ?? j['answered']),
+      );
+}
+
+/// 合并章节列表与 stats 章节进度：以章节接口顺序为准，stats 补已刷数；
+/// 章节接口为空时直接用 stats 章节。
+List<ChapterProgress> mergeChapterProgress(
+  List<Chapter> chapters,
+  List<ChapterProgress> progress,
+) {
+  if (chapters.isEmpty) return progress;
+  final byId = {for (final c in progress) c.id: c};
+  return [
+    for (final c in chapters)
+      ChapterProgress(
+        id: c.id,
+        name: c.name,
+        questionCount: c.questionCount > 0
+            ? c.questionCount
+            : (byId[c.id]?.questionCount ?? 0),
+        answeredCount: byId[c.id]?.answeredCount ?? 0,
+      ),
+  ];
+}
+
+/// 个人学习数据（GET /api/me/stats）。
+class UserStats {
+  const UserStats({
+    this.subjectId = 0,
+    this.totalQuestions = 0,
+    this.answeredQuestions = 0,
+    this.answerCount = 0,
+    this.correctCount = 0,
+    this.accuracy,
+    this.wrongCount = 0,
+    this.favoriteCount = 0,
+    this.examCount = 0,
+    this.bestScore,
+    this.latestScore,
+    this.chapters = const [],
+  });
+  final int subjectId;
+  final int totalQuestions;
+  final int answeredQuestions; // 已刷题数（去重）
+  final int answerCount; // 累计答题次数
+  final int correctCount;
+  final double? accuracy; // 0-100，无数据为 null
+  final int wrongCount;
+  final int favoriteCount;
+  final int examCount;
+  final double? bestScore;
+  final double? latestScore;
+  final List<ChapterProgress> chapters;
+
+  double get progressRatio => totalQuestions <= 0
+      ? 0
+      : (answeredQuestions / totalQuestions).clamp(0, 1);
+
+  factory UserStats.fromJson(Map<String, dynamic> j) => UserStats(
+        subjectId: asInt(j['subject_id']),
+        totalQuestions: asInt(j['total_questions']),
+        answeredQuestions: asInt(j['answered_questions']),
+        answerCount: asInt(j['answer_count']),
+        correctCount: asInt(j['correct_count']),
+        accuracy: j['accuracy'] == null ? null : asDouble(j['accuracy']),
+        wrongCount: asInt(j['wrong_count']),
+        favoriteCount: asInt(j['favorite_count']),
+        examCount: asInt(j['exam_count']),
+        bestScore: j['best_score'] == null ? null : asDouble(j['best_score']),
+        latestScore:
+            j['latest_score'] == null ? null : asDouble(j['latest_score']),
+        chapters: asList(j['chapters'])
+            .map((e) => ChapterProgress.fromJson(asMap(e)))
+            .toList(),
       );
 }
 
@@ -152,13 +260,16 @@ class Chapter {
 List<String> parseOptions(dynamic raw) {
   final decoded = raw is String ? _tryDecode(raw) : raw;
   if (decoded is List) {
-    return decoded.map((e) {
-      final text = e is Map
-          ? asStr(e['text'] ?? e['content'] ?? e['label'] ?? e['value'])
-          : asStr(e);
-      // 去掉选项自带的 "A. " 前缀，字母徽标由 UI 统一渲染
-      return text.replaceFirst(RegExp(r'^[A-Ha-h][.、．:：]\s*'), '');
-    }).where((s) => s.isNotEmpty).toList();
+    return decoded
+        .map((e) {
+          final text = e is Map
+              ? asStr(e['text'] ?? e['content'] ?? e['label'] ?? e['value'])
+              : asStr(e);
+          // 去掉选项自带的 "A. " 前缀，字母徽标由 UI 统一渲染
+          return text.replaceFirst(RegExp(r'^[A-Ha-h][.、．:：]\s*'), '');
+        })
+        .where((s) => s.isNotEmpty)
+        .toList();
   }
   if (decoded is Map) {
     final keys = decoded.keys.map((k) => k.toString()).toList()..sort();
@@ -246,13 +357,15 @@ class Question {
         'judge' => '判断题',
         _ => '单选题',
       };
-  List<String> get effectiveOptions =>
-      options.isNotEmpty ? options : (type == 'judge' ? const ['正确', '错误'] : const []);
+  List<String> get effectiveOptions => options.isNotEmpty
+      ? options
+      : (type == 'judge' ? const ['正确', '错误'] : const []);
 
   factory Question.fromJson(Map<String, dynamic> j) {
     final options = parseOptions(j['options'] ?? j['options_json']);
-    final effective =
-        options.isNotEmpty ? options : (asStr(j['type']) == 'judge' ? const ['正确', '错误'] : options);
+    final effective = options.isNotEmpty
+        ? options
+        : (asStr(j['type']) == 'judge' ? const ['正确', '错误'] : options);
     return Question(
       id: asInt(j['id'] ?? j['question_id']),
       subjectId: asInt(j['subject_id']),
@@ -353,9 +466,8 @@ class Course {
         intro: asStr(j['intro']),
         subjectId: asInt(j['subject_id']),
         accessLevel: asStr(j['access_level'], 'free'),
-        lessons: asList(j['lessons'])
-            .map((e) => Lesson.fromJson(asMap(e)))
-            .toList(),
+        lessons:
+            asList(j['lessons']).map((e) => Lesson.fromJson(asMap(e))).toList(),
       );
 }
 
@@ -537,14 +649,18 @@ class HomeData {
   final List<Course> courses;
   final List<Article> articles;
   factory HomeData.fromJson(Map<String, dynamic> j) => HomeData(
-        banners: asList(j['banners']).map((e) => BannerItem.fromJson(asMap(e))).toList(),
-        shortcuts:
-            asList(j['shortcuts']).map((e) => Shortcut.fromJson(asMap(e))).toList(),
+        banners: asList(j['banners'])
+            .map((e) => BannerItem.fromJson(asMap(e)))
+            .toList(),
+        shortcuts: asList(j['shortcuts'])
+            .map((e) => Shortcut.fromJson(asMap(e)))
+            .toList(),
         courses: asList(j['recommended_courses'] ?? j['courses'])
             .map((e) => Course.fromJson(asMap(e)))
             .toList(),
-        articles:
-            asList(j['articles']).map((e) => Article.fromJson(asMap(e))).toList(),
+        articles: asList(j['articles'])
+            .map((e) => Article.fromJson(asMap(e)))
+            .toList(),
       );
 }
 
@@ -580,8 +696,9 @@ class ExamPaper {
   final int passScore;
   factory ExamPaper.fromJson(Map<String, dynamic> j) => ExamPaper(
         paperId: j['paper_id'] ?? j['id'],
-        questions:
-            asList(j['questions']).map((e) => Question.fromJson(asMap(e))).toList(),
+        questions: asList(j['questions'])
+            .map((e) => Question.fromJson(asMap(e)))
+            .toList(),
         durationSec: asInt(j['duration_sec'], 3600),
         passScore: asInt(j['pass_score'], 60),
       );
@@ -638,7 +755,8 @@ class ExamRecord {
 }
 
 class RankingEntry {
-  const RankingEntry({required this.nickname, required this.score, this.rank = 0});
+  const RankingEntry(
+      {required this.nickname, required this.score, this.rank = 0});
   final String nickname;
   final double score;
   final int rank;

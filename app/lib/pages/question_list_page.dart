@@ -6,11 +6,21 @@ import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'quiz_page.dart';
 
-/// 错题本 / 收藏夹（需登录，入口处已做登录拦截）。
+/// 错题本 / 高频错题 / 收藏夹（需登录，入口处已做登录拦截）。
 class QuestionListPage extends StatefulWidget {
-  const QuestionListPage.wrong({super.key}) : isWrong = true;
-  const QuestionListPage.favorites({super.key}) : isWrong = false;
+  const QuestionListPage.wrong({super.key})
+      : isWrong = true,
+        minWrong = null;
+  const QuestionListPage.highFreqWrong({super.key})
+      : isWrong = true,
+        minWrong = 2;
+  const QuestionListPage.favorites({super.key})
+      : isWrong = false,
+        minWrong = null;
   final bool isWrong;
+
+  /// 不为空时只显示错过至少该次数的题（高频错题重练）。
+  final int? minWrong;
 
   @override
   State<QuestionListPage> createState() => _QuestionListPageState();
@@ -19,7 +29,8 @@ class QuestionListPage extends StatefulWidget {
 class _QuestionListPageState extends State<QuestionListPage> {
   late Future<List<Question>> _future;
 
-  String get _title => widget.isWrong ? '错题本' : '收藏夹';
+  String get _title =>
+      widget.minWrong != null ? '高频错题' : (widget.isWrong ? '错题本' : '收藏夹');
 
   @override
   void initState() {
@@ -28,7 +39,7 @@ class _QuestionListPageState extends State<QuestionListPage> {
   }
 
   Future<List<Question>> _load() => widget.isWrong
-      ? appState.api.wrongQuestions()
+      ? appState.api.wrongQuestions(minWrong: widget.minWrong)
       : appState.api.favoriteQuestions();
 
   void _retry() => setState(() => _future = _load());
@@ -41,9 +52,11 @@ class _QuestionListPageState extends State<QuestionListPage> {
         future: _future,
         onRetry: _retry,
         isEmpty: (list) => list.isEmpty,
-        emptyMessage: widget.isWrong
-            ? '暂无错题，继续保持！答错的题会自动收进这里'
-            : '暂无收藏，刷题时点星标即可收藏',
+        emptyMessage: widget.minWrong != null
+            ? '暂无高频错题（错 ${widget.minWrong} 次以上），说明薄弱点不多，继续保持！'
+            : widget.isWrong
+                ? '暂无错题，继续保持！答错的题会自动收进这里'
+                : '暂无收藏，刷题时点星标即可收藏',
         emptyIcon: widget.isWrong ? Icons.error_outline : Icons.star_border,
         builder: (questions) => RefreshIndicator(
           onRefresh: () async => _retry(),

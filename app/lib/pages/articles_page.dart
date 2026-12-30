@@ -33,13 +33,13 @@ class ToolsPage extends StatelessWidget {
                   title: const Text('学习方法文章'),
                   subtitle: const Text('备考规划、刷题方法、实操要点'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => pushPage(
-                      context, Routes.articles, const ArticlesPage()),
+                  onTap: () =>
+                      pushPage(context, Routes.articles, const ArticlesPage()),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.event_outlined,
-                      color: AppColors.navy),
+                  leading:
+                      const Icon(Icons.event_outlined, color: AppColors.navy),
                   title: const Text('考试倒计时'),
                   subtitle: const Text('设置考试日期，每日心中有数'),
                   trailing: const Icon(Icons.chevron_right),
@@ -48,8 +48,8 @@ class ToolsPage extends StatelessWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.error_outline,
-                      color: AppColors.navy),
+                  leading:
+                      const Icon(Icons.error_outline, color: AppColors.navy),
                   title: const Text('我的错题'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () async {
@@ -79,8 +79,8 @@ class ToolsPage extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () async {
                     if (await ensureLogin(context) && context.mounted) {
-                      pushPage(context, Routes.examRecords,
-                          const ExamRecordsPage());
+                      pushPage(
+                          context, Routes.examRecords, const ExamRecordsPage());
                     }
                   },
                 ),
@@ -107,7 +107,11 @@ class CountdownCard extends StatelessWidget {
             ? null
             : DateTime(date.year, date.month, date.day)
                 .difference(DateTime.now().copyWith(
-                    hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0))
+                    hour: 0,
+                    minute: 0,
+                    second: 0,
+                    millisecond: 0,
+                    microsecond: 0))
                 .inDays;
         return Container(
           margin: const EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -122,7 +126,8 @@ class CountdownCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.timer_outlined, color: AppColors.amber, size: 36),
+              const Icon(Icons.timer_outlined,
+                  color: AppColors.amber, size: 36),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -144,7 +149,8 @@ class CountdownCard extends StatelessWidget {
                       date == null
                           ? '设定目标日期，刷题更有节奏'
                           : '${appState.subjectName} · ${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      style:
+                          const TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                   ],
                 ),
@@ -189,7 +195,7 @@ class CountdownPage extends StatelessWidget {
             0 => '就是今天！带齐证件，提前到场，沉着答题。',
             <= 7 => '冲刺期：以模拟考试和错题本为主，每天一套模考。',
             <= 30 => '强化期：章节刷题查漏补缺，错题隔天重做。',
-            _ => '基础期：按章节顺序刷题，配合视频课程理解原理。',
+            _ => '基础期：按章节顺序刷题，配合实操接线理解原理。',
           };
           return Padding(
             padding: const EdgeInsets.all(24),
@@ -311,7 +317,8 @@ class _ArticlesPageState extends State<ArticlesPage> {
                   height: 52,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     children: [
                       for (final c in categories)
                         Padding(
@@ -333,7 +340,8 @@ class _ArticlesPageState extends State<ArticlesPage> {
                         child: ListView.separated(
                           padding: const EdgeInsets.all(16),
                           itemCount: filtered.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
                           itemBuilder: (context, i) {
                             final a = filtered[i];
                             return Card(
@@ -347,9 +355,11 @@ class _ArticlesPageState extends State<ArticlesPage> {
                                     ? null
                                     : Text(a.category),
                                 trailing: const Icon(Icons.chevron_right),
-                                onTap: () => pushPage(context,
+                                onTap: () => pushPage(
+                                    context,
                                     Routes.articleDetail,
-                                    ArticleDetailPage(articleId: a.id, title: a.title)),
+                                    ArticleDetailPage(
+                                        articleId: a.id, title: a.title)),
                               ),
                             );
                           },
@@ -366,7 +376,8 @@ class _ArticlesPageState extends State<ArticlesPage> {
 
 /// 文章详情：content_html 走本地 WebView 渲染（H5 混合）。
 class ArticleDetailPage extends StatefulWidget {
-  const ArticleDetailPage({super.key, required this.articleId, this.title = '文章'});
+  const ArticleDetailPage(
+      {super.key, required this.articleId, this.title = '文章'});
   final int articleId;
   final String title;
 
@@ -383,7 +394,8 @@ class _ArticleDetailPageState extends State<ArticleDetailPage> {
     _future = appState.api.article(widget.articleId);
   }
 
-  void _retry() => setState(() => _future = appState.api.article(widget.articleId));
+  void _retry() =>
+      setState(() => _future = appState.api.article(widget.articleId));
 
   @override
   Widget build(BuildContext context) {
@@ -395,9 +407,10 @@ class _ArticleDetailPageState extends State<ArticleDetailPage> {
             icon: const Icon(Icons.share_outlined),
             tooltip: '分享',
             onPressed: () async {
-              final article = await _future.catchError((_) =>
-                  Article(id: widget.articleId, title: widget.title));
-              await SharePlus.instance.share(ShareParams(text: '【电工通】${article.title}'));
+              final article = await _future.catchError(
+                  (_) => Article(id: widget.articleId, title: widget.title));
+              await SharePlus.instance
+                  .share(ShareParams(text: '【电工通】${article.title}'));
             },
           ),
         ],
@@ -409,7 +422,8 @@ class _ArticleDetailPageState extends State<ArticleDetailPage> {
           if (article.contentHtml.trim().isEmpty) {
             return const EmptyView(message: '文章内容为空');
           }
-          return HtmlContentView(html: article.contentHtml, title: article.title);
+          return HtmlContentView(
+              html: article.contentHtml, title: article.title);
         },
       ),
     );

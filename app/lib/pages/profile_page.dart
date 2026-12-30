@@ -8,6 +8,7 @@ import 'articles_page.dart';
 import 'exam_page.dart';
 import 'login_page.dart';
 import 'question_list_page.dart';
+import 'report_page.dart';
 import 'splash_page.dart';
 import 'static_pages.dart';
 import 'vip_page.dart';
@@ -91,6 +92,41 @@ class ProfilePage extends StatelessWidget {
                 ],
               ),
             ),
+            const SectionHeader(title: '备考设置'),
+            Card(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  _tile(
+                    context,
+                    icon: Icons.place_outlined,
+                    title: '备考城市',
+                    subtitle:
+                        appState.province.isEmpty ? '未设置' : appState.province,
+                    onTap: () => _pickProvince(context),
+                  ),
+                  const Divider(height: 1),
+                  _tile(
+                    context,
+                    icon: Icons.electrical_services_outlined,
+                    title: '切换科目',
+                    subtitle: appState.subjectName.isEmpty
+                        ? '未选择'
+                        : appState.subjectName,
+                    onTap: () => pushPage(context, Routes.selectSubject,
+                        const SelectSubjectPage()),
+                  ),
+                  const Divider(height: 1),
+                  _tile(
+                    context,
+                    icon: Icons.timer_outlined,
+                    title: '考试倒计时',
+                    onTap: () => pushPage(
+                        context, Routes.countdown, const CountdownPage()),
+                  ),
+                ],
+              ),
+            ),
             const SectionHeader(title: '我的学习'),
             Card(
               margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -134,18 +170,18 @@ class ProfilePage extends StatelessWidget {
                   const Divider(height: 1),
                   _tile(
                     context,
-                    icon: Icons.timer_outlined,
-                    title: '考试倒计时',
+                    icon: Icons.bar_chart_outlined,
+                    title: '数据报告',
                     onTap: () => pushPage(
-                        context, Routes.countdown, const CountdownPage()),
+                        context, Routes.report, const DataReportPage()),
                   ),
                   const Divider(height: 1),
                   _tile(
                     context,
-                    icon: Icons.lightbulb_outline,
-                    title: '学习辅助',
-                    onTap: () =>
-                        pushPage(context, Routes.tools, const ToolsPage()),
+                    icon: Icons.restart_alt_outlined,
+                    title: '重置做题记录',
+                    subtitle: '清除答题、错题与模考记录，保留收藏',
+                    onTap: () => _resetRecords(context),
                   ),
                 ],
               ),
@@ -176,8 +212,8 @@ class ProfilePage extends StatelessWidget {
                         title: '我的订单',
                         onTap: () async {
                           if (await ensureLogin(context) && context.mounted) {
-                            pushPage(context, Routes.orders,
-                                const OrdersPage());
+                            pushPage(
+                                context, Routes.orders, const OrdersPage());
                           }
                         },
                       ),
@@ -204,15 +240,10 @@ class ProfilePage extends StatelessWidget {
                   const Divider(height: 1),
                   _tile(
                     context,
-                    icon: Icons.electrical_services_outlined,
-                    title: '科目 / 省份',
-                    subtitle: [
-                      if (appState.subjectName.isNotEmpty)
-                        appState.subjectName,
-                      if (appState.province.isNotEmpty) appState.province,
-                    ].join(' · '),
-                    onTap: () => pushPage(context, Routes.selectSubject,
-                        const SelectSubjectPage()),
+                    icon: Icons.help_outline,
+                    title: '帮助与反馈',
+                    subtitle: '常见问题与题目纠错说明',
+                    onTap: () => pushPage(context, Routes.faq, const FaqPage()),
                   ),
                   const Divider(height: 1),
                   _tile(
@@ -223,13 +254,13 @@ class ProfilePage extends StatelessWidget {
                         context, Routes.settings, const SettingsPage()),
                   ),
                   const Divider(height: 1),
-                  _tile(
-                    context,
-                    icon: Icons.share_outlined,
-                    title: '分享电工通',
-                    onTap: () => SharePlus.instance.share(ShareParams(text: 
-                        '【电工通】电工考试免费刷题、模拟考试、实操接线与视频课程，备考好帮手！'),
-                  )),
+                  _tile(context,
+                      icon: Icons.share_outlined,
+                      title: '分享电工通',
+                      onTap: () => SharePlus.instance.share(
+                            ShareParams(
+                                text: '【电工通】电工考试免费刷题、模拟考试、实操接线与学习工具，备考好帮手！'),
+                          )),
                   const Divider(height: 1),
                   _tile(
                     context,
@@ -299,6 +330,83 @@ class ProfilePage extends StatelessWidget {
       onTap: onTap,
     );
   }
+
+  /// 备考城市（省份）选择弹窗，真实保存到本地选择。
+  Future<void> _pickProvince(BuildContext context) async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 18, 20, 10),
+              child: Text('选择备考城市（省份）',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final province in provinces)
+                    ListTile(
+                      title: Text(province),
+                      trailing: province == appState.province
+                          ? const Icon(Icons.check_circle,
+                              color: AppColors.amberDark)
+                          : null,
+                      onTap: () => Navigator.of(sheetContext).pop(province),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !context.mounted) return;
+    await appState.saveSelection(
+      subjectId: appState.subjectId,
+      subjectName: appState.subjectName,
+      province: picked,
+    );
+    if (context.mounted) showSnack(context, '备考城市已设为$picked');
+  }
+
+  /// 重置做题记录：未登录先登录，二次确认后调后端并清本地断点进度。
+  Future<void> _resetRecords(BuildContext context) async {
+    if (!await ensureLogin(context) || !context.mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('重置做题记录'),
+        content: const Text(
+            '将清除你的答题记录、错题本与模拟考试记录（收藏保留），本地刷题进度也会一并清除。此操作不可恢复，确认重置吗？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('确认重置'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      await appState.api.resetRecords();
+      await appState.clearAllQuizProgress();
+      if (context.mounted) showSnack(context, '做题记录已重置，收藏已保留');
+    } catch (e) {
+      if (context.mounted) showSnack(context, '重置失败：${errorMessage(e)}');
+    }
+  }
 }
 
 /// 资料编辑：昵称 / 省份 / 科目（PUT /api/me）。
@@ -340,7 +448,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
       if (!mounted) return;
       setState(() {
         _nicknameController.text = user.nickname;
-        _province = user.province.isNotEmpty ? user.province : appState.province;
+        _province =
+            user.province.isNotEmpty ? user.province : appState.province;
         _subject =
             user.subject.isNotEmpty ? user.subject : appState.subjectName;
         _loading = false;
@@ -418,8 +527,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       prefixIcon: Icon(Icons.place_outlined),
                     ),
                     items: provinces
-                        .map((p) =>
-                            DropdownMenuItem(value: p, child: Text(p)))
+                        .map((p) => DropdownMenuItem(value: p, child: Text(p)))
                         .toList(),
                     onChanged: (v) => setState(() => _province = v ?? ''),
                   ),
@@ -480,8 +588,8 @@ class SettingsPage extends StatelessWidget {
                 ListenableBuilder(
                   listenable: appState.revision,
                   builder: (context, _) => ListTile(
-                    leading: const Icon(Icons.dns_outlined,
-                        color: AppColors.navy),
+                    leading:
+                        const Icon(Icons.dns_outlined, color: AppColors.navy),
                     title: const Text('服务器地址'),
                     subtitle: Text(appState.baseUrl),
                     trailing: const Icon(Icons.chevron_right),
@@ -491,10 +599,10 @@ class SettingsPage extends StatelessWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.delete_outline,
-                      color: AppColors.navy),
+                  leading:
+                      const Icon(Icons.delete_outline, color: AppColors.navy),
                   title: const Text('清除本地数据'),
-                  subtitle: const Text('登录、科目选择、倒计时与提醒'),
+                  subtitle: const Text('登录、科目选择、倒计时与刷题进度'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () async {
                     final ok = await showDialog<bool>(
@@ -502,7 +610,7 @@ class SettingsPage extends StatelessWidget {
                       builder: (dialogContext) => AlertDialog(
                         title: const Text('清除本地数据'),
                         content: const Text(
-                            '将退出登录并清除科目选择、考试倒计时与直播提醒（服务器地址保留）。账号下的学习记录不受影响。'),
+                            '将退出登录并清除科目选择、考试倒计时与本地刷题进度（服务器地址保留）。账号下的学习记录不受影响。'),
                         actions: [
                           TextButton(
                             onPressed: () =>
@@ -523,8 +631,7 @@ class SettingsPage extends StatelessWidget {
                         showSnack(context, '本地数据已清除');
                         Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute<void>(
-                            settings:
-                                const RouteSettings(name: Routes.splash),
+                            settings: const RouteSettings(name: Routes.splash),
                             builder: (_) => const SplashPage(),
                           ),
                           (route) => false,

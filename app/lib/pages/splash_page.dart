@@ -7,10 +7,38 @@ import '../widgets/common.dart';
 import 'main_shell.dart';
 
 const provinces = <String>[
-  '北京', '天津', '河北', '山西', '内蒙古', '辽宁', '吉林', '黑龙江',
-  '上海', '江苏', '浙江', '安徽', '福建', '江西', '山东', '河南',
-  '湖北', '湖南', '广东', '广西', '海南', '重庆', '四川', '贵州',
-  '云南', '西藏', '陕西', '甘肃', '青海', '宁夏', '新疆', '其他',
+  '北京',
+  '天津',
+  '河北',
+  '山西',
+  '内蒙古',
+  '辽宁',
+  '吉林',
+  '黑龙江',
+  '上海',
+  '江苏',
+  '浙江',
+  '安徽',
+  '福建',
+  '江西',
+  '山东',
+  '河南',
+  '湖北',
+  '湖南',
+  '广东',
+  '广西',
+  '海南',
+  '重庆',
+  '四川',
+  '贵州',
+  '云南',
+  '西藏',
+  '陕西',
+  '甘肃',
+  '青海',
+  '宁夏',
+  '新疆',
+  '其他',
 ];
 
 /// 启动页：短暂品牌展示后，已选科目进首页，未选进首次选择页。
@@ -32,8 +60,9 @@ class _SplashPageState extends State<SplashPage> {
     appState.refreshConfig();
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
-    final Widget next =
-        appState.onboarded ? const MainShell() : const SelectSubjectPage(firstTime: true);
+    final Widget next = appState.onboarded
+        ? const MainShell()
+        : const SelectSubjectPage(firstTime: true);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         settings: RouteSettings(
@@ -64,7 +93,7 @@ class _SplashPageState extends State<SplashPage> {
                     fontWeight: FontWeight.w700,
                     letterSpacing: 4)),
             SizedBox(height: 8),
-            Text('刷题 · 模考 · 实操 · 课程',
+            Text('刷题 · 模考 · 实操 · 学习',
                 style: TextStyle(color: Colors.white70, fontSize: 13)),
           ],
         ),
@@ -159,10 +188,33 @@ class _SelectSubjectPageState extends State<SelectSubjectPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text('你备考的是哪个科目？',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    style:
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 const Text('选择后首页与刷题将按该科目推荐，可随时切换。',
                     style: TextStyle(color: AppColors.textSecondary)),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.amber.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline,
+                          size: 18, color: AppColors.amberDark),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '防爆电气作业已并入低压电工（旧证换发低压电工证），不设独立科目，备考防爆电气请选择「低压电工」。',
+                          style: TextStyle(fontSize: 12, height: 1.5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 18),
                 for (final subject in subjects)
                   Padding(
@@ -175,7 +227,11 @@ class _SelectSubjectPageState extends State<SelectSubjectPage> {
                         leading: const Icon(Icons.electrical_services_outlined,
                             color: AppColors.navy),
                         title: Text(subject.name,
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: subject.questionCount > 0
+                            ? Text('题库 ${subject.questionCount} 题')
+                            : null,
                         trailing: selectedId == subject.id
                             ? const Icon(Icons.check_circle,
                                 color: AppColors.amberDark)
@@ -187,7 +243,16 @@ class _SelectSubjectPageState extends State<SelectSubjectPage> {
                   ),
                 const SizedBox(height: 8),
                 const Text('所在省份',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                const Text(
+                  '仅用于学习偏好。特种作业证跨省通办，已取消户籍和从业地限制，异地可报考、换证。',
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                      height: 1.5),
+                ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _province.isEmpty ? null : _province,
@@ -210,7 +275,8 @@ class _SelectSubjectPageState extends State<SelectSubjectPage> {
                   TextButton(
                     onPressed: () async {
                       await appState.saveSelection(
-                        subjectId: subjects.isNotEmpty ? subjects.first.id : null,
+                        subjectId:
+                            subjects.isNotEmpty ? subjects.first.id : null,
                         subjectName:
                             subjects.isNotEmpty ? subjects.first.name : '',
                         province: _province.isEmpty ? '其他' : _province,

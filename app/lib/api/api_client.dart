@@ -22,7 +22,9 @@ class ApiClient {
   String? token;
 
   Uri _uri(String path, [Map<String, String>? query]) {
-    final base = baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
+    final base = baseUrl.endsWith('/')
+        ? baseUrl.substring(0, baseUrl.length - 1)
+        : baseUrl;
     return Uri.parse('$base$path').replace(
       queryParameters: (query == null || query.isEmpty) ? null : query,
     );
@@ -31,7 +33,8 @@ class ApiClient {
   Map<String, String> get _headers => {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        if (token != null && token!.isNotEmpty) 'Authorization': 'Bearer $token',
+        if (token != null && token!.isNotEmpty)
+          'Authorization': 'Bearer $token',
       };
 
   Future<dynamic> _send(Future<http.Response> future) async {
@@ -86,8 +89,10 @@ class ApiClient {
     await post('/api/auth/send-code', {'phone': phone});
   }
 
-  Future<({String token, AppUser user})> login(String phone, String code) async {
-    final data = asMap(await post('/api/auth/login', {'phone': phone, 'code': code}));
+  Future<({String token, AppUser user})> login(
+      String phone, String code) async {
+    final data =
+        asMap(await post('/api/auth/login', {'phone': phone, 'code': code}));
     return (
       token: asStr(data['token']),
       user: AppUser.fromJson(asMap(data['user'])),
@@ -108,7 +113,8 @@ class ApiClient {
       })));
 
   // ---- 首页 / 运营 ----
-  Future<HomeData> home() async => HomeData.fromJson(asMap(await get('/api/home')));
+  Future<HomeData> home() async =>
+      HomeData.fromJson(asMap(await get('/api/home')));
 
   Future<AppConfig> config() async =>
       AppConfig.fromJson(asMap(await get('/api/config')));
@@ -141,7 +147,7 @@ class ApiClient {
     String? type,
     int? difficulty,
     int page = 1,
-    int pageSize = 100,
+    int pageSize = 50,
   }) async =>
       parsePageList(
         await get('/api/questions', {
@@ -156,10 +162,36 @@ class ApiClient {
         Question.fromJson,
       );
 
-  Future<List<Question>> wrongQuestions() async => parsePageList(
-        await get('/api/questions/wrong', {'page': '1', 'pageSize': '100'}),
+  /// 错题本；[minWrong] 不为空时只取错过至少该次数的高频错题。
+  Future<List<Question>> wrongQuestions({int? minWrong}) async => parsePageList(
+        await get('/api/questions/wrong', {
+          'page': '1',
+          'pageSize': '100',
+          if (minWrong != null) 'min_wrong': '$minWrong',
+        }),
         Question.fromJson,
       );
+
+  /// 个人学习数据（需登录）：进度、正确率、错题/收藏/模考概况与章节进度。
+  Future<UserStats> stats(int subjectId) async => UserStats.fromJson(
+        asMap(await get('/api/me/stats', {'subject_id': '$subjectId'})),
+      );
+
+  /// 重置做题记录（需登录）：清答题/错题/模考记录，保留收藏。
+  Future<void> resetRecords() async {
+    await post('/api/me/reset-records');
+  }
+
+  /// 题目纠错（需登录）：提交后由后台审核处理。
+  Future<void> submitCorrection({
+    required int questionId,
+    required String content,
+  }) async {
+    await post('/api/corrections', {
+      'question_id': questionId,
+      'content': content,
+    });
+  }
 
   Future<List<Question>> favoriteQuestions() async => parsePageList(
         await get('/api/questions/favorites', {'page': '1', 'pageSize': '100'}),
@@ -167,7 +199,8 @@ class ApiClient {
       );
 
   /// 返回服务端判分结果（登录后调用，自动进错题本）。
-  Future<({bool correct, List<String> answer, String explanation})> submitAnswer({
+  Future<({bool correct, List<String> answer, String explanation})>
+      submitAnswer({
     required Question question,
     required List<String> chosen,
     required String mode,

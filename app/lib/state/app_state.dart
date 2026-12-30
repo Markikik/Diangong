@@ -160,6 +160,29 @@ class AppState {
     _notify();
   }
 
+  // ---- 刷题断点进度（本地保存，key 形如 seq_<科目> / chapter_<科目>_<章节>）----
+  int quizProgress(String key) => _prefs?.getInt('quiz_progress_$key') ?? 0;
+
+  Future<void> setQuizProgress(String key, int index) async {
+    if (index <= 0) {
+      await _prefs?.remove('quiz_progress_$key');
+    } else {
+      await _prefs?.setInt('quiz_progress_$key', index);
+    }
+  }
+
+  Future<void> clearQuizProgress(String key) => setQuizProgress(key, 0);
+
+  /// 重置做题记录/清本地数据时一并清掉全部断点进度。
+  Future<void> clearAllQuizProgress() async {
+    final p = _prefs;
+    if (p == null) return;
+    for (final key
+        in p.getKeys().where((k) => k.startsWith('quiz_progress_'))) {
+      await p.remove(key);
+    }
+  }
+
   /// 清除本地数据（登录、选择、倒计时、提醒），保留服务器地址。
   Future<void> clearLocalData() async {
     final keepBaseUrl = api.baseUrl;

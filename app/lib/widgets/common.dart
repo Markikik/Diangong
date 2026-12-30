@@ -45,6 +45,13 @@ abstract final class Routes {
   static const h5 = '/h5';
   static const tools = '/tools';
   static const countdown = '/countdown';
+  static const learn = '/learn';
+  static const report = '/report';
+  static const calculator = '/calculator';
+  static const components = '/components';
+  static const faq = '/faq';
+  static const simulation = '/simulation';
+  static const highVoltage = '/high-voltage';
 }
 
 Future<T?> pushPage<T>(BuildContext context, String routeName, Widget page) {
@@ -66,7 +73,6 @@ String errorMessage(Object error) {
   if (error is ApiException) return error.message;
   return '加载失败，请稍后重试';
 }
-
 
 /// 服务器地址设置弹窗：任何全屏错误态都能直接改地址，保存后回调重试，
 /// 避免首次启动/换服务器时卡死在无出口的错误页。返回 true 表示已保存。
@@ -108,8 +114,7 @@ Future<bool> showServerSettingsDialog(BuildContext context) async {
         ),
         FilledButton(
           onPressed: () async {
-            final url =
-                controller.text.trim().replaceAll(RegExp(r'/+$'), '');
+            final url = controller.text.trim().replaceAll(RegExp(r'/+$'), '');
             final uri = Uri.tryParse(url);
             final valid = uri != null &&
                 (uri.scheme == 'http' || uri.scheme == 'https') &&

@@ -8,8 +8,110 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'login_page.dart';
+import 'question_list_page.dart';
 import 'quiz_page.dart';
 import 'splash_page.dart';
+
+/// 模拟考试口径：组卷 100 题（题量不足按现有题量并明示），
+/// 判断约 40 / 单选约 60（题库配比不足时按现有配比组卷），80 分及格。
+const examQuestionTarget = 100;
+const examPassScore = 80;
+
+String scoreTextOf(double score) => score == score.roundToDouble()
+    ? '${score.toInt()}'
+    : score.toStringAsFixed(1);
+
+/// 最近 3 次模考趋势卡（真实记录）：连续达标（≥80）给出提示。
+class ExamTrendCard extends StatelessWidget {
+  const ExamTrendCard({super.key, required this.records});
+  final List<ExamRecord> records;
+
+  @override
+  Widget build(BuildContext context) {
+    if (records.isEmpty) {
+      return const Card(
+        margin: EdgeInsets.fromLTRB(16, 0, 16, 0),
+        child: ListTile(
+          leading: Icon(Icons.show_chart_outlined, color: AppColors.navy),
+          title: Text('暂无模考记录'),
+          subtitle: Text('完成一次模拟考试后，这里会显示最近 3 次成绩趋势'),
+        ),
+      );
+    }
+    final recent = records.take(3).toList();
+    final allPassed =
+        recent.length == 3 && recent.every((r) => r.score >= examPassScore);
+    final latestPassed = recent.first.score >= examPassScore;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.show_chart_outlined,
+                    color: AppColors.navy, size: 20),
+                SizedBox(width: 8),
+                Text('最近模考趋势', style: TextStyle(fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                for (var i = recent.length - 1; i >= 0; i--) ...[
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          '${scoreTextOf(recent[i].score)} 分',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: recent[i].score >= examPassScore
+                                ? AppColors.success
+                                : AppColors.danger,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        LinearProgressIndicator(
+                          value: (recent[i].score / 100).clamp(0, 1),
+                          minHeight: 7,
+                          color: recent[i].score >= examPassScore
+                              ? AppColors.success
+                              : AppColors.amberDark,
+                          backgroundColor: AppColors.divider,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          i == 0 ? '最近一次' : '倒数第 ${i + 1} 次',
+                          style: const TextStyle(
+                              fontSize: 11, color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (i > 0) const SizedBox(width: 14),
+                ],
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              allPassed
+                  ? '连续 3 次模考均达 80 分以上，状态稳定，可以准备上考场了。'
+                  : latestPassed
+                      ? '最近一次已达 80 分及格线，再连续达标几次更稳妥。'
+                      : '最近一次未达 80 分，先去错题本复盘，再来一套模考。',
+              style: const TextStyle(fontSize: 13, height: 1.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// 模拟考试须知：登录后组卷（试卷不带答案，交卷服务端判分）。
 class ExamIntroPage extends StatefulWidget {
@@ -21,6 +123,20 @@ class ExamIntroPage extends StatefulWidget {
 
 class _ExamIntroPageState extends State<ExamIntroPage> {
   bool _starting = false;
+  Future<List<ExamRecord>>? _recordsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _recordsFuture = _loadRecords();
+  }
+
+  Future<List<ExamRecord>>? _loadRecords() {
+    if (!appState.isLoggedIn) return null;
+    return appState.api.examRecords().catchError((_) => <ExamRecord>[]);
+  }
+
+  void _reloadRecords() => setState(() => _recordsFuture = _loadRecords());
 
   Future<void> _start() async {
     if (appState.subjectId == null) {
@@ -37,11 +153,27 @@ class _ExamIntroPageState extends State<ExamIntroPage> {
         showSnack(context, '题库暂无足够题目组卷，请稍后再试');
         return;
       }
+      // 组卷口径明示：题量/配比与目标不一致时如实告知，不假装 100 题。
+      final judgeCount = paper.questions.where((q) => q.type == 'judge').length;
+      final singleCount =
+          paper.questions.where((q) => q.type == 'single').length;
+      final multiCount = paper.questions.length - judgeCount - singleCount;
+      if (paper.questions.length != examQuestionTarget) {
+        showSnack(
+            context, '本卷共 ${paper.questions.length} 题（题库题量不足 100 题，按现有题量组卷）');
+      }
       await pushPage(
         context,
         Routes.exam,
-        ExamPage(paper: paper, subjectName: appState.subjectName),
+        ExamPage(
+          paper: paper,
+          subjectName: appState.subjectName,
+          judgeCount: judgeCount,
+          singleCount: singleCount,
+          multiCount: multiCount,
+        ),
       );
+      if (mounted) _reloadRecords();
     } catch (e) {
       if (mounted) showSnack(context, errorMessage(e));
     } finally {
@@ -54,9 +186,10 @@ class _ExamIntroPageState extends State<ExamIntroPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('模拟考试')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
           Container(
+            margin: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
@@ -82,59 +215,94 @@ class _ExamIntroPageState extends State<ExamIntroPage> {
                       fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
-                const Text('限时组卷 · 交卷判分 · 成绩计入记录与排行榜',
+                const Text('100 题组卷 · 判断约 40 / 单选约 60 · 80 分及格',
                     style: TextStyle(color: Colors.white70)),
               ],
             ),
           ),
           const SectionHeader(title: '考试须知'),
           const Card(
+            margin: EdgeInsets.symmetric(horizontal: 16),
             child: Padding(
               padding: EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _NoticeLine('试卷由服务器随机组卷，题目不带答案，交卷后统一判分。'),
-                  _NoticeLine('答题页顶部显示剩余时间，时间到自动交卷。'),
+                  _NoticeLine(
+                      '组卷 100 题：判断约 40 题、单选约 60 题；题库题量或配比不足时按现有题量组卷并在开考时明示。'),
+                  _NoticeLine('各科目默认满分 100 分、80 分及格；试卷不带答案，交卷后服务端统一判分。'),
+                  _NoticeLine('限时作答，答题页顶部显示剩余时间，时间到自动交卷。'),
                   _NoticeLine('单选/判断点选即答；多选可多选，选完点下一题。'),
                   _NoticeLine('点右上角答题卡可查看进度并跳题，未答题也可交卷（按错计）。'),
-                  _NoticeLine('交卷前会提示未答题数量，确认后不可修改。'),
-                  _NoticeLine('模拟考试需登录，成绩保存在你的账号下。'),
+                  _NoticeLine('答错的题会自动进入错题本，交卷后可去错题本重练。'),
+                  _NoticeLine('模拟考试需登录，成绩保存在你的账号下并计入排行榜。'),
                 ],
               ),
             ),
           ),
+          const SectionHeader(title: '连续模考趋势'),
+          if (_recordsFuture == null)
+            Card(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              child: ListTile(
+                leading: const Icon(Icons.show_chart_outlined,
+                    color: AppColors.navy),
+                title: const Text('登录后查看最近 3 次模考趋势'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  if (await ensureLogin(context) && context.mounted) {
+                    _reloadRecords();
+                  }
+                },
+              ),
+            )
+          else
+            FutureBuilder<List<ExamRecord>>(
+              future: _recordsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const SizedBox(height: 110, child: LoadingView());
+                }
+                return ExamTrendCard(records: snapshot.data ?? const []);
+              },
+            ),
           const SizedBox(height: 20),
-          FilledButton.icon(
-            icon: const Icon(Icons.play_arrow),
-            label: Text(_starting ? '正在组卷…' : '开始考试'),
-            onPressed: _starting ? null : _start,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: FilledButton.icon(
+              icon: const Icon(Icons.play_arrow),
+              label: Text(_starting ? '正在组卷…' : '开始考试'),
+              onPressed: _starting ? null : _start,
+            ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.assignment_outlined),
-                  label: const Text('成绩记录'),
-                  onPressed: () async {
-                    if (await ensureLogin(context) && context.mounted) {
-                      pushPage(context, Routes.examRecords,
-                          const ExamRecordsPage());
-                    }
-                  },
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.assignment_outlined),
+                    label: const Text('成绩记录'),
+                    onPressed: () async {
+                      if (await ensureLogin(context) && context.mounted) {
+                        pushPage(context, Routes.examRecords,
+                            const ExamRecordsPage());
+                      }
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.emoji_events_outlined),
-                  label: const Text('排行榜'),
-                  onPressed: () =>
-                      pushPage(context, Routes.ranking, const RankingPage()),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.emoji_events_outlined),
+                    label: const Text('排行榜'),
+                    onPressed: () =>
+                        pushPage(context, Routes.ranking, const RankingPage()),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -164,9 +332,19 @@ class _NoticeLine extends StatelessWidget {
 
 /// 计时答题页。
 class ExamPage extends StatefulWidget {
-  const ExamPage({super.key, required this.paper, this.subjectName = ''});
+  const ExamPage({
+    super.key,
+    required this.paper,
+    this.subjectName = '',
+    this.judgeCount = 0,
+    this.singleCount = 0,
+    this.multiCount = 0,
+  });
   final ExamPaper paper;
   final String subjectName;
+  final int judgeCount;
+  final int singleCount;
+  final int multiCount;
 
   @override
   State<ExamPage> createState() => _ExamPageState();
@@ -305,108 +483,146 @@ class _ExamPageState extends State<ExamPage> {
     final q = _question;
     final options = q.effectiveOptions;
     final urgent = _remainSec <= 300;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          '剩余 $_timeText',
-          style: TextStyle(color: urgent ? AppColors.amber : Colors.white),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop || _submitting) return;
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('退出考试'),
+            content: const Text('退出后本次答题不会保存，确认退出吗？'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('继续答题'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('确认退出'),
+              ),
+            ],
+          ),
+        );
+        if (ok == true && context.mounted) Navigator.of(context).pop();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            '剩余 $_timeText',
+            style: TextStyle(color: urgent ? AppColors.amber : Colors.white),
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.grid_view_outlined),
+              tooltip: '答题卡',
+              onPressed: () => showAnswerSheet(
+                context,
+                total: widget.paper.questions.length,
+                currentIndex: _index,
+                answered: _answers.keys.toSet(),
+                onJump: (i) => setState(() => _index = i),
+              ),
+            ),
+            TextButton(
+              onPressed: _submitting ? null : _confirmSubmit,
+              child: const Text('交卷', style: TextStyle(color: AppColors.amber)),
+            ),
+          ],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.grid_view_outlined),
-            tooltip: '答题卡',
-            onPressed: () => showAnswerSheet(
-              context,
-              total: widget.paper.questions.length,
-              currentIndex: _index,
-              answered: _answers.keys.toSet(),
-              onJump: (i) => setState(() => _index = i),
+        body: Column(
+          children: [
+            LinearProgressIndicator(
+              value: widget.paper.questions.isEmpty
+                  ? 0
+                  : _answers.length / widget.paper.questions.length,
+              color: AppColors.amber,
+              backgroundColor: AppColors.divider,
             ),
-          ),
-          TextButton(
-            onPressed: _submitting ? null : _confirmSubmit,
-            child: const Text('交卷', style: TextStyle(color: AppColors.amber)),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          LinearProgressIndicator(
-            value: widget.paper.questions.isEmpty
-                ? 0
-                : _answers.length / widget.paper.questions.length,
-            color: AppColors.amber,
-            backgroundColor: AppColors.divider,
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Row(
-                  children: [
-                    TagChip(label: q.typeLabel),
-                    const Spacer(),
-                    Text(
-                      '${_index + 1} / ${widget.paper.questions.length} · 已答 ${_answers.length}',
-                      style: const TextStyle(
-                          color: AppColors.textSecondary, fontSize: 12),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Text(q.stem,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w600, height: 1.5)),
-                const SizedBox(height: 18),
-                for (var i = 0; i < options.length; i++)
-                  OptionTile(
-                    letter: String.fromCharCode(65 + i),
-                    text: options[i],
-                    selected: _current.contains(String.fromCharCode(65 + i)),
-                    onTap: () => _tapOption(String.fromCharCode(65 + i)),
-                  ),
-                if (q.isMulti)
-                  const Text('多选题：可选择多个选项',
-                      style: TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
-              ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(
+                '共 ${widget.paper.questions.length} 题'
+                '${widget.judgeCount > 0 ? ' · 判断 ${widget.judgeCount}' : ''}'
+                '${widget.singleCount > 0 ? ' · 单选 ${widget.singleCount}' : ''}'
+                '${widget.multiCount > 0 ? ' · 多选 ${widget.multiCount}' : ''}'
+                ' · $examPassScore 分及格',
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textSecondary),
+              ),
             ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: Row(
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed:
-                          _index > 0 ? () => setState(() => _index--) : null,
-                      child: const Text('上一题'),
-                    ),
+                  Row(
+                    children: [
+                      TagChip(label: q.typeLabel),
+                      const Spacer(),
+                      Text(
+                        '${_index + 1} / ${widget.paper.questions.length} · 已答 ${_answers.length}',
+                        style: const TextStyle(
+                            color: AppColors.textSecondary, fontSize: 12),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _index < widget.paper.questions.length - 1
-                          ? () => setState(() => _index++)
-                          : (_submitting ? null : _confirmSubmit),
-                      child: Text(_index < widget.paper.questions.length - 1
-                          ? '下一题'
-                          : '交卷'),
+                  const SizedBox(height: 14),
+                  Text(q.stem,
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          height: 1.5)),
+                  const SizedBox(height: 18),
+                  for (var i = 0; i < options.length; i++)
+                    OptionTile(
+                      letter: String.fromCharCode(65 + i),
+                      text: options[i],
+                      selected: _current.contains(String.fromCharCode(65 + i)),
+                      onTap: () => _tapOption(String.fromCharCode(65 + i)),
                     ),
-                  ),
+                  if (q.isMulti)
+                    const Text('多选题：可选择多个选项',
+                        style: TextStyle(
+                            fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
             ),
-          ),
-        ],
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed:
+                            _index > 0 ? () => setState(() => _index--) : null,
+                        child: const Text('上一题'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: _index < widget.paper.questions.length - 1
+                            ? () => setState(() => _index++)
+                            : (_submitting ? null : _confirmSubmit),
+                        child: Text(_index < widget.paper.questions.length - 1
+                            ? '下一题'
+                            : '交卷'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// 成绩页：分数/是否通过/答对数/用时 + 逐题回顾（detail 有数据时）+ 分享。
-class ExamResultPage extends StatelessWidget {
+/// 成绩页：分数/是否通过（80 分及格）/答对数/用时 + 最近趋势 + 逐题回顾 + 分享。
+class ExamResultPage extends StatefulWidget {
   const ExamResultPage({
     super.key,
     required this.result,
@@ -422,10 +638,31 @@ class ExamResultPage extends StatelessWidget {
   final String subjectName;
 
   @override
+  State<ExamResultPage> createState() => _ExamResultPageState();
+}
+
+class _ExamResultPageState extends State<ExamResultPage> {
+  Future<List<ExamRecord>>? _recordsFuture;
+
+  ExamResult get result => widget.result;
+  ExamPaper get paper => widget.paper;
+  Map<int, List<String>> get answers => widget.answers;
+  int get durationSec => widget.durationSec;
+  String get subjectName => widget.subjectName;
+  bool get passed => result.score >= examPassScore;
+
+  @override
+  void initState() {
+    super.initState();
+    if (appState.isLoggedIn) {
+      _recordsFuture =
+          appState.api.examRecords().catchError((_) => <ExamRecord>[]);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final scoreText = result.score == result.score.roundToDouble()
-        ? '${result.score.toInt()}'
-        : result.score.toStringAsFixed(1);
+    final scoreText = scoreTextOf(result.score);
     // detail 逐题信息按 question_id 索引（字段容错）
     final detailById = <int, Map<String, dynamic>>{};
     for (final d in result.detail) {
@@ -441,7 +678,7 @@ class ExamResultPage extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: result.passed
+                colors: passed
                     ? const [AppColors.navy, AppColors.navyLight]
                     : const [Color(0xFF6D4C00), AppColors.amberDark],
                 begin: Alignment.topLeft,
@@ -452,9 +689,7 @@ class ExamResultPage extends StatelessWidget {
             child: Column(
               children: [
                 Icon(
-                  result.passed
-                      ? Icons.emoji_events_outlined
-                      : Icons.refresh_outlined,
+                  passed ? Icons.emoji_events_outlined : Icons.refresh_outlined,
                   color: AppColors.amber,
                   size: 44,
                 ),
@@ -466,7 +701,7 @@ class ExamResultPage extends StatelessWidget {
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 6),
                 Text(
-                  result.passed ? '恭喜通过模拟考试！' : '未达到及格线，看看错题再战',
+                  passed ? '恭喜通过模拟考试（80 分及格）！' : '未达到 80 分及格线，看看错题再战',
                   style: const TextStyle(color: Colors.white70),
                 ),
                 const SizedBox(height: 16),
@@ -475,10 +710,12 @@ class ExamResultPage extends StatelessWidget {
                   children: [
                     _stat('答对', '${result.correctCount}'),
                     _stat('总题数', '${result.total}'),
-                    _stat('及格线', '${paper.passScore}'),
-                    _stat('用时', formatDuration(durationSec).isEmpty
-                        ? '不足1分钟'
-                        : formatDuration(durationSec)),
+                    _stat('及格线', '$examPassScore'),
+                    _stat(
+                        '用时',
+                        formatDuration(durationSec).isEmpty
+                            ? '不足1分钟'
+                            : formatDuration(durationSec)),
                   ],
                 ),
               ],
@@ -491,8 +728,9 @@ class ExamResultPage extends StatelessWidget {
                 child: FilledButton.icon(
                   icon: const Icon(Icons.share_outlined),
                   label: const Text('分享成绩'),
-                  onPressed: () => SharePlus.instance.share(ShareParams(text: 
-                    '【电工通】我在${subjectName.isEmpty ? '' : subjectName}模拟考试中得了 $scoreText 分，答对 ${result.correctCount}/${result.total} 题！',
+                  onPressed: () => SharePlus.instance.share(ShareParams(
+                    text:
+                        '【电工通】我在${subjectName.isEmpty ? '' : subjectName}模拟考试中得了 $scoreText 分，答对 ${result.correctCount}/${result.total} 题！',
                   )),
                 ),
               ),
@@ -514,10 +752,54 @@ class ExamResultPage extends StatelessWidget {
             onPressed: () =>
                 pushPage(context, Routes.ranking, const RankingPage()),
           ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.error_outline),
+                  label: const Text('去错题本重练'),
+                  onPressed: () => pushPage(context, Routes.wrongBook,
+                      const QuestionListPage.wrong()),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.refresh_outlined),
+                  label: const Text('再来一套'),
+                  onPressed: () => Navigator.of(context).pushReplacement(
+                    MaterialPageRoute<void>(
+                      settings: const RouteSettings(name: Routes.examIntro),
+                      builder: (_) => const ExamIntroPage(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 12),
+            child: Text('本次答错的题已自动进入错题本，可在错题本中重练。',
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          ),
+          if (_recordsFuture != null) ...[
+            const SectionHeader(title: '连续模考趋势'),
+            FutureBuilder<List<ExamRecord>>(
+              future: _recordsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const SizedBox(height: 110, child: LoadingView());
+                }
+                return ExamTrendCard(records: snapshot.data ?? const []);
+              },
+            ),
+          ],
           if (detailById.isNotEmpty) ...[
             const SectionHeader(title: '逐题回顾'),
             for (var i = 0; i < paper.questions.length; i++)
-              _reviewCard(i, paper.questions[i], detailById[paper.questions[i].id]),
+              _reviewCard(
+                  i, paper.questions[i], detailById[paper.questions[i].id]),
           ],
           const SizedBox(height: 20),
           TextButton(
@@ -534,7 +816,9 @@ class ExamResultPage extends StatelessWidget {
       children: [
         Text(value,
             style: const TextStyle(
-                color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
         Text(label,
             style: const TextStyle(color: Colors.white70, fontSize: 11)),
@@ -572,8 +856,8 @@ class ExamResultPage extends StatelessWidget {
             Text(
               '你的答案：${chosen.isEmpty ? '未作答' : chosen.join('、')}'
               '${answer.isEmpty ? '' : ' · 正确答案：${answer.join('、')}'}',
-              style: const TextStyle(
-                  fontSize: 13, color: AppColors.textSecondary),
+              style:
+                  const TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
             if (explanation.isNotEmpty) ...[
               const SizedBox(height: 6),
@@ -618,32 +902,47 @@ class _ExamRecordsPageState extends State<ExamRecordsPage> {
         emptyIcon: Icons.assignment_outlined,
         builder: (records) => RefreshIndicator(
           onRefresh: () async => _retry(),
-          child: ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: records.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (context, i) {
-              final r = records[i];
-              final score = r.score == r.score.roundToDouble()
-                  ? '${r.score.toInt()}'
-                  : r.score.toStringAsFixed(1);
-              return Card(
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: AppColors.navy,
-                    foregroundColor: AppColors.amber,
-                    child: Text(score,
-                        style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w700)),
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 24),
+            children: [
+              const SectionHeader(title: '连续模考趋势'),
+              ExamTrendCard(records: records),
+              const SectionHeader(title: '全部记录'),
+              for (final r in records)
+                Card(
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: r.score >= examPassScore
+                          ? AppColors.success
+                          : AppColors.navy,
+                      foregroundColor: Colors.white,
+                      child: Text(scoreTextOf(r.score),
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w700)),
+                    ),
+                    title: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                              '得分 ${scoreTextOf(r.score)} · 答对 ${r.correctCount}/${r.total}'),
+                        ),
+                        TagChip(
+                          label: r.score >= examPassScore ? '达标' : '未达标',
+                          color: r.score >= examPassScore
+                              ? AppColors.success
+                              : AppColors.danger,
+                        ),
+                      ],
+                    ),
+                    subtitle: Text([
+                      if (r.createdAt.isNotEmpty) formatDateTime(r.createdAt),
+                      if (r.durationSec > 0)
+                        '用时 ${formatDuration(r.durationSec)}',
+                    ].join(' · ')),
                   ),
-                  title: Text('得分 $score · 答对 ${r.correctCount}/${r.total}'),
-                  subtitle: Text([
-                    if (r.createdAt.isNotEmpty) formatDateTime(r.createdAt),
-                    if (r.durationSec > 0) '用时 ${formatDuration(r.durationSec)}',
-                  ].join(' · ')),
                 ),
-              );
-            },
+            ],
           ),
         ),
       ),
@@ -720,9 +1019,8 @@ class _RankingPageState extends State<RankingPage> {
               future: _future,
               onRetry: _retry,
               isEmpty: (list) => list.isEmpty,
-              emptyMessage: _subjectId == null
-                  ? '请先选择科目再查看排行榜'
-                  : '暂无排行数据，完成模考即可上榜',
+              emptyMessage:
+                  _subjectId == null ? '请先选择科目再查看排行榜' : '暂无排行数据，完成模考即可上榜',
               emptyIcon: Icons.emoji_events_outlined,
               builder: (entries) => RefreshIndicator(
                 onRefresh: () async => _retry(),
@@ -739,9 +1037,8 @@ class _RankingPageState extends State<RankingPage> {
                     return Card(
                       child: ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: rank <= 3
-                              ? AppColors.amber
-                              : AppColors.bg,
+                          backgroundColor:
+                              rank <= 3 ? AppColors.amber : AppColors.bg,
                           foregroundColor: AppColors.navy,
                           child: Text('$rank',
                               style:

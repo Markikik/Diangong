@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'courses_page.dart';
 import 'home_page.dart';
-import 'institutions_page.dart';
+import 'learn_page.dart';
 import 'practice_page.dart';
 import 'profile_page.dart';
 
-/// 底部 Tab：首页 / 刷题 / 课程 / 机构 / 我的。
+/// 底部 Tab：首页 / 刷题 / 学习 / 我的。
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -20,8 +19,7 @@ class _MainShellState extends State<MainShell> {
   static const _pages = <Widget>[
     HomePage(),
     PracticePage(embedded: true),
-    CoursesPage(embedded: true),
-    InstitutionsPage(embedded: true),
+    LearnPage(embedded: true),
     ProfilePage(embedded: true),
   ];
 
@@ -44,14 +42,9 @@ class _MainShellState extends State<MainShell> {
             label: '刷题',
           ),
           NavigationDestination(
-            icon: Icon(Icons.play_circle_outline),
-            selectedIcon: Icon(Icons.play_circle_fill),
-            label: '课程',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.business_outlined),
-            selectedIcon: Icon(Icons.business),
-            label: '机构',
+            icon: Icon(Icons.school_outlined),
+            selectedIcon: Icon(Icons.school),
+            label: '学习',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
