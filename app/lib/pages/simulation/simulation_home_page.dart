@@ -13,12 +13,15 @@ import 'simulation_page.dart';
 
 /// 仿真入口页。
 class SimulationHomePage extends StatelessWidget {
-  const SimulationHomePage({super.key});
+  const SimulationHomePage({super.key, this.embedded = false});
+
+  /// 接线 Tab 内嵌时不显示返回式顶栏，标题改为「接线」。
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('实操仿真')),
+      appBar: AppBar(title: Text(embedded ? '接线' : '实操仿真')),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [

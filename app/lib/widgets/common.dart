@@ -52,6 +52,12 @@ abstract final class Routes {
   static const faq = '/faq';
   static const simulation = '/simulation';
   static const highVoltage = '/high-voltage';
+  static const theory = '/theory';
+  static const chapters = '/chapters';
+  static const practicalTab = '/practical-tab';
+  static const wiring = '/wiring';
+  static const listen = '/listen';
+  static const tips = '/tips';
 }
 
 Future<T?> pushPage<T>(BuildContext context, String routeName, Widget page) {

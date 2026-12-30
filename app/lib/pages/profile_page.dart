@@ -109,7 +109,7 @@ class ProfilePage extends StatelessWidget {
                   _tile(
                     context,
                     icon: Icons.electrical_services_outlined,
-                    title: '切换科目',
+                    title: '切换工种',
                     subtitle: appState.subjectName.isEmpty
                         ? '未选择'
                         : appState.subjectName,

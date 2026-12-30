@@ -22,11 +22,15 @@ app/
                                 倒计时、直播提醒）+ 远程开关
     widgets/common.dart         路由名 Routes、pushPage、加载/错误/空状态、
                                 AsyncView、封面图占位
+    widgets/app_icon.dart       全 App 统一渐变立体入口图标（自绘，无图片素材）
     pages/
-      splash_page.dart          启动页 + 首次选科目/省份（可切换）
-      main_shell.dart           底部 Tab：首页/刷题/课程/机构/我的
-      home_page.dart            banner 轮播、金刚区、推荐课程、文章、链接分发
-      practice_page.dart        顺序/章节/专项入口、模考/实操/错题/收藏/排行
+      splash_page.dart          启动页 + 切换工种（左侧大类收纳/右侧科目网格）
+      main_shell.dart           底部 Tab 五个：理论/章节/实操/接线/我的
+      theory_page.dart          理论 Tab：工种头、运营横幅、模考引导卡、入口网格
+      chapter_page.dart         章节 Tab：章节进度列表 + 专项练习
+      practical_tab_page.dart   实操 Tab：实操科目/原理图/元件/计算工具收纳
+      listen_page.dart          懒人听题（原生 TTS 朗读题目与解析）
+      tips_page.dart            答题技巧（自写技巧文章列表）
       quiz_page.dart            答题页（单选多选判断、即时判分、解析、
                                 答题卡跳题、收藏）+ OptionTile/答题卡组件
       question_list_page.dart   错题本 / 收藏夹
@@ -51,8 +55,8 @@ app/
 ## 14 模块对应
 
 1. 启动+选科目/省份：`splash_page.dart`（本地持久化）
-2. 首页+底部 Tab：`home_page.dart` + `main_shell.dart`
-3. 理论刷题：`practice_page.dart` + `quiz_page.dart` + `question_list_page.dart`
+2. 理论首页+五 Tab：`theory_page.dart` + `main_shell.dart`（理论/章节/实操/接线/我的）
+3. 理论刷题：`chapter_page.dart` + `quiz_page.dart` + `question_list_page.dart` + `listen_page.dart`（听题）+ `tips_page.dart`（技巧）
 4. 模拟考试：`exam_page.dart`（须知/计时/答题卡/成绩/记录/排行榜）
 5. 实操接线：`practical_page.dart`（原生页，自绘原理图）
 6. 视频课程：`courses_page.dart` + `video_page.dart`（倍速/全屏）
@@ -76,24 +80,25 @@ app/
 | 路由名 | 页面 | 入口 |
 |---|---|---|
 | /splash | SplashPage | App 启动、清除本地数据后 |
-| /select-subject | SelectSubjectPage | 首次启动、首页科目 chip、刷题切换、我的 |
+| /select-subject | SelectSubjectPage | 首次启动、理论/章节切换工种、我的 |
 | /shell | MainShell | 启动/选科目后 |
-| /home /practice /courses /institutions /profile | 五个 Tab 页 | 底部导航 |
+| /theory /chapters /practical-tab /wiring /profile | 五个 Tab 页 | 底部导航（理论/章节/实操/接线/我的） |
+| /listen /tips | ListenPage/TipsPage | 理论入口网格 |
 | /quiz | QuizPage | 顺序/章节/专项、错题/收藏重练 |
-| /wrong-book /favorites | QuestionListPage | 刷题、学习辅助、我的 |
-| /exam-intro /exam /exam-result | ExamIntro/Exam/ExamResult | 刷题、首页金刚区 |
-| /exam-records /ranking | ExamRecordsPage/RankingPage | 模考须知、成绩页、我的、刷题 |
-| /practical /practical-detail | PracticalPage/Detail | 刷题、首页金刚区 |
+| /wrong-book /favorites | QuestionListPage | 理论入口、我的 |
+| /exam-intro /exam /exam-result | ExamIntro/Exam/ExamResult | 理论模考引导卡/入口网格 |
+| /exam-records /ranking | ExamRecordsPage/RankingPage | 理论入口、我的 |
+| /practical /practical-detail | PracticalPage/Detail | 实操 Tab |
 | /course-detail /video | CourseDetailPage/VideoPage | 首页推荐、课程 Tab、直播详情 |
 | /live /live-detail | LivePage/LiveDetailPage | 首页金刚区 |
 | /institution-detail | InstitutionDetailPage | 机构 Tab、首页链接 |
 | /books /book-detail | BooksPage/BookDetailPage | 首页金刚区 |
-| /vip /orders | VipPage/OrdersPage | config 开关开时：首页/我的/VIP 页 |
+| /vip /orders | VipPage/OrdersPage | config 开关开时：理论入口/我的/VIP 页 |
 | /login | LoginPage | 我的、需登录拦截 |
 | /edit-profile /settings /server-settings | 资料编辑/设置/服务器地址 | 我的、设置 |
 | /about /privacy /agreement | 静态页 | 我的、设置、登录页协议链接 |
-| /articles /article-detail /h5 | 文章列表/详情/H5 容器 | 首页、金刚区、学习辅助、banner 外链 |
-| /tools /countdown | ToolsPage/CountdownPage | 我的、首页倒计时卡 |
+| /articles /article-detail /h5 | 文章列表/详情/H5 容器 | 理论实用指南、实操、答题技巧、banner 外链 |
+| /countdown | CountdownPage | 理论倒计时卡、实操、我的 |
 
 ## 本地运行
 
